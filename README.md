@@ -3,13 +3,15 @@
   <img src="assets/philochess-logo.png" alt="PHILOCHESS logo" width="420">
 </p>
 
-*A personal C++ chess engine project evolving from its foundations toward a classical understanding of chess.*
+*A personal C++ chess engine project exploring the classical principles of chess through code.*
 
-PHILOCHESS was born from a technical curiosity about how a chess engine generates moves, but also from a desire to express a chess philosophy through code. The project is being developed step by step, with the aim of building an engine guided by classical chess principles.
+PHILOCHESS was born from a curiosity about how chess engines generate moves, but also from a desire to express a chess philosophy through code. The project is being developed step by step, with the aim of building an engine guided by classical chess principles.
 
-I am not a professional programmer. I am a chemical engineer, a chess coach, and a chess analyst, as well as a lifelong student of this beautiful art of the sixty-four squares. For me, PHILOCHESS is also a learning journey, an effort to translate chess logic, training ideas, and strategic concepts into a working engine. My goal is to evaluate chess positions through factors such as development, mobility, activity, coordination, structure, material, king safety, and initiative.
+I am a chemical engineer, a chess coach, a chess analyst, and a lifelong student of the beautiful art of the sixty-four squares. My background in engineering and my years of teaching chess have shaped the way I approach engine development.
 
-PHILOCHESS began as a simple engine, but I hope to develop it into a tool that reflects a human approach to understanding chess and, in time, becomes useful to students, coaches, and chess enthusiasts.
+One of my main interests is how a chess engine can evaluate positions through factors such as development, mobility, activity, coordination, pawn structure, material, king safety, and initiative. PHILOCHESS gives me the opportunity to explore these ideas through programming, experimentation, and the analysis of actual games.
+
+What began as a simple chess engine is gradually evolving into a broader project. My long-term goal is to develop a tool that reflects a human approach to understanding chess and becomes useful to students, coaches, and chess enthusiasts.
 
 ## About this repository
 
