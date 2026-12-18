@@ -22,7 +22,7 @@ The complete source code is maintained in a private repository. The examples sha
 ## Repository contents
 
 - [`development-logs/`](development-logs/) — Versioned records of the project's progress
-- [`games/`](games/) — External tests and validation tournaments
+- [`games/`](games/) — Engine matches and validation games
 - [`test-inventories/`](test-inventories/) — Structured tests covering implemented engine features
 - [`code-samples/`](code-samples/) — Educational code examples from completed development phases
 - [`assets/`](assets/) — Visual resources for PHILOCHESS
