@@ -1503,3 +1503,985 @@ La siguiente versión planificada es:
 
 PHILOCHESS 0.3-alpha-003 — Evaluación reproducible del rendimiento, perfilado 
 y análisis estadístico de enfrentamientos
+
+===============================================================================
+
+Fecha: 30 de noviembre de 2026
+
+PHILOCHESS 0.3-alpha-003 — Evaluación reproducible del rendimiento, perfilado
+y análisis estadístico de enfrentamientos
+
+Se implementó y validó una infraestructura de medición reproducible del
+rendimiento, perfilado técnico y análisis estadístico de enfrentamientos para
+PHILOCHESS.
+
+Hito técnico:
+
+PHILOCHESS dispone ahora de una metodología y un conjunto de herramientas que
+permiten medir, comparar y documentar el comportamiento de distintas versiones
+del motor bajo condiciones controladas, identificables y reproducibles.
+
+La infraestructura permite distinguir entre cambios en el comportamiento
+determinista de búsqueda, variaciones temporales propias de la ejecución,
+sobrecostes de instrumentación, incidencias técnicas y diferencias observadas
+en los resultados competitivos.
+
+El principio metodológico que rige esta versión es:
+
+“Alpha-003 constituye una transformación de la infraestructura de medición y
+validación, no una transformación orientada a aumentar directamente la fuerza
+de juego.”
+
+Esta es la tercera versión del ciclo de desarrollo de PHILOCHESS 0.3.
+
+Se basa directamente en la versión validada y cerrada:
+
+PHILOCHESS 0.3-alpha-002 — Modularización del motor y separación de interfaces
+
+sin modificar esa línea base cerrada.
+
+Problema de la línea base:
+
+PHILOCHESS 0.3-alpha-002 disponía de una arquitectura modular, mecanismos de
+diagnóstico, contadores internos de búsqueda y una infraestructura histórica
+de regresión.
+
+Sin embargo, todavía no disponía de un procedimiento integrado que permitiera:
+
+- identificar inequívocamente los ejecutables y las condiciones de medición;
+- ejecutar sistemáticamente un corpus ajedrecístico común sobre distintas
+  versiones;
+- reproducir comparaciones a profundidad fija;
+- separar los resultados de búsqueda confirmados del trabajo consumido durante
+  iteraciones incompletas;
+- distinguir las distintas ventanas de medición temporal;
+- medir el sobrecoste asociado a la observación del motor;
+- interpretar perfiles externos de utilización de CPU;
+- registrar y analizar el comportamiento de la memoria;
+- procesar resultados competitivos mediante criterios estadísticos explícitos;
+- conservar de forma estructurada las entradas, configuraciones, resultados,
+  incidencias y evidencias de cada ejecución.
+
+Alpha-003 fue diseñado para establecer esta infraestructura antes de
+introducir las modificaciones de búsqueda y evaluación previstas en las
+siguientes versiones del ciclo de desarrollo.
+
+Línea base:
+
+El ejecutable histórico de Windows utilizado como referencia fue:
+
+PHILOCHESS 0.3-alpha-002.exe
+
+SHA-256:
+
+29fdb7946fb9afb554e330bbe6ae67b89f5679038a86a800238b9e4b3bc50bfd
+
+La identidad de este ejecutable se conservó durante el proceso de validación.
+Las compilaciones auxiliares fueron identificadas separadamente y no
+sustituyeron al ejecutable histórico.
+
+Alpha-003 conserva las capacidades establecidas en las versiones anteriores,
+incluyendo:
+
+- generación y aplicación de jugadas legales;
+- carga de FEN y gestión de jugadas especiales;
+- reconstrucción del historial de posiciones;
+- gestión integrada de reglas de tablas;
+- evaluación de material;
+- PHILOCHESS PST v1;
+- PHILOCHESS Mobility v1;
+- cálculo de fase e interpolación de tablas del rey;
+- búsqueda alpha-beta;
+- búsqueda de quietud;
+- ordenamiento de jugadas;
+- profundización iterativa;
+- construcción de la variante principal;
+- MultiPV;
+- modos FixedDepth, MoveTime, ClockTime e Infinite;
+- control concurrente de búsqueda UCI;
+- interrupción cooperativa y conservación de iteraciones completadas;
+- separación entre reporte UCI normal y diagnósticos técnicos;
+- estructura modular del código fuente;
+- infraestructura histórica de pruebas y regresión.
+
+Nueva funcionalidad de alpha-003:
+
+- Se estableció un contrato de medición para definir el significado, alcance
+  y comparabilidad de las métricas.
+- Se implementó un lector estructurado del corpus de posiciones.
+- Se incorporaron mecanismos de validación de FEN, referencias, alternativas
+  e historiales de jugadas.
+- Se implementó un ejecutor automatizado de búsquedas y comparaciones entre
+  versiones.
+- Se incorporó identificación de archivos, ejecutables, configuraciones y
+  evidencias mediante huellas SHA-256.
+- Se estableció un manifiesto versionado de calibración y ejecución.
+- Se incorporó una política explícita de calentamiento, repetición, orden de
+  ejecución y aislamiento de procesos.
+- Se amplió la observabilidad técnica del motor mediante instrumentación de
+  medición.
+- Se estableció una distinción entre resultados de iteraciones confirmadas y
+  trabajo total consumido.
+- Se incorporó el registro de causas de finalización e interrupción de
+  búsqueda.
+- Se implementaron mecanismos externos de protección frente a bloqueos y
+  respuestas UCI defectuosas.
+- Se incorporó medición temporal externa independiente del tiempo interno
+  reportado por el motor.
+- Se estableció un procedimiento de perfilado externo de CPU.
+- Se incorporó medición del sobrecoste asociado a los diagnósticos y al
+  perfilado.
+- Se implementó muestreo externo de memoria.
+- Se establecieron procedimientos de validación de estabilidad continua y
+  ciclos sucesivos de búsqueda y parada.
+- Se implementó un lector y analizador de partidas en formato PGN.
+- Se incorporaron mecanismos de detección de duplicados, inconsistencias y
+  resultados incompletos.
+- Se estableció un método estadístico conservador basado en agrupaciones de
+  aperturas y parejas de colores intercambiados.
+- Se incorporó cálculo de puntuaciones, intervalos de confianza y estimaciones
+  Elo relativas al enfrentamiento.
+- Se implementó exportación estructurada de resultados mediante JSON y CSV.
+- Se incorporaron mecanismos de reproducción y reconciliación de resultados
+  con sus manifiestos y registros originales.
+
+Corpus de referencia — PHILOCHESS Benchmark v1:
+
+Se utilizó un corpus de 34 posiciones candidatas identificadas
+consecutivamente desde PHI-CAND-001 hasta PHI-CAND-034.
+
+Documento de referencia:
+
+PHILOCHESS_Benchmark_v1.txt
+
+SHA-256:
+
+cf8124dbfa284ae1230b6b154713e8eddf1c3db12a9e717190a355b7cbac5306
+
+La importación estructurada conservó:
+
+- los 34 identificadores originales;
+- las posiciones FEN;
+- la procedencia de las posiciones;
+- el bando al que le toca mover;
+- el número de jugada;
+- las jugadas históricas;
+- las jugadas de referencia;
+- quince alternativas distribuidas en diez fichas;
+- etiquetas y notas;
+- los historiales de jugadas de PHI-CAND-004 y PHI-CAND-005;
+- la clasificación provisional de las posiciones.
+
+Las jugadas de referencia de categoría C no se trataron como soluciones
+ajedrecísticas definitivas.
+
+Una discrepancia entre la jugada seleccionada por el motor y una referencia
+provisional no constituye automáticamente un error ajedrecístico.
+
+Esta distinción permite utilizar el corpus como instrumento de observación y
+comparación sin atribuirle una autoridad ajedrecística que todavía no ha sido
+establecida.
+
+Las entradas artificiales, los simuladores UCI y los casos negativos
+utilizados durante la validación técnica no fueron incorporados al corpus
+ajedrecístico original.
+
+La ampliación del corpus y el tratamiento de las posiciones reservadas
+quedaron pospuestos para PHILOCHESS Benchmark v2.
+
+Contrato de medición y calibración:
+
+El procedimiento se estableció a partir del documento:
+
+PHILOCHESS_0.3-alpha-003_Contrato_de_Medicion_ES_v0.5.txt
+
+SHA-256:
+
+77714fb9491fd8c04a7e8910dc7a8dd0a08f990527fbc35d42aa344913a1af37
+
+Se estableció CAL v1 como manifiesto de calibración.
+
+CAL v1 define las condiciones aplicables a las ejecuciones, incluyendo:
+
+- profundidades de búsqueda;
+- presupuestos temporales;
+- número de repeticiones;
+- calentamientos excluidos de las mediciones;
+- alternancia del orden de ejecución de las versiones;
+- utilización de procesos nuevos o reutilizados;
+- separación entre pasadas ordinarias y técnicas;
+- plazos de respuesta a stop;
+- mecanismos externos de protección y terminación;
+- tolerancias de medición temporal;
+- métrica y presupuesto de memoria;
+- duración de los ensayos de estabilidad;
+- sobrecoste admisible de observación;
+- configuración y agrupación estadística del piloto competitivo.
+
+Los parámetros de calibración quedaron fijados y versionados antes de la
+aceptación formal.
+
+Los resultados fueron evaluados de acuerdo con los criterios establecidos,
+sin modificar posteriormente las exigencias del inventario para obtener
+resultados favorables.
+
+Semántica de las métricas de búsqueda:
+
+Alpha-003 establece una distinción explícita entre:
+
+- nodos de búsqueda principal;
+- nodos de búsqueda de quietud;
+- nodos totales;
+- evaluaciones estáticas;
+- profundidad anunciada;
+- profundidad completada;
+- profundidad selectiva confirmada;
+- profundidad selectiva acumulada;
+- trabajo de búsqueda confirmado;
+- trabajo total consumido;
+- tiempo interno de búsqueda;
+- duración externa de ejecución;
+- NPS reportado;
+- NPS derivado.
+
+La relación de contabilidad de nodos se conserva como:
+
+total_nodes = main_nodes + qnodes
+
+El número de evaluaciones estáticas no se identifica necesariamente con el
+número de nodos.
+
+Los estados internos examinados por el mecanismo de reconocimiento de
+posiciones muertas tampoco se incorporan artificialmente al conteo de nodos
+de búsqueda.
+
+El oráculo heredado de la posición inicial a profundidad 4 fue:
+
+main_nodes 1590
+qnodes 15532
+total_nodes 17122
+score cp 0
+PV b1c3 b8c6 g1f3 g8f6
+bestmove b1c3
+seldepth 16
+
+A profundidad 1 se conservó:
+
+main_nodes 0
+qnodes 20
+total_nodes 20
+evaluaciones estáticas 21
+
+Estos resultados fueron preservados en las comparaciones realizadas con la
+línea base y las compilaciones Release y Debug del candidato.
+
+El tiempo y NPS no se utilizaron como oráculos de igualdad determinista.
+
+Resultados confirmados y trabajo consumido:
+
+La última iteración completada íntegramente continúa constituyendo el
+resultado confirmado de búsqueda.
+
+Cuando una iteración posterior es interrumpida:
+
+- se conserva la puntuación confirmada;
+- se conserva la variante principal confirmada;
+- bestmove se deriva del resultado confirmado;
+- se descarta la iteración incompleta como resultado de búsqueda;
+- el trabajo adicional consumido puede registrarse separadamente.
+
+Esta separación permite identificar el coste computacional de una iteración
+descartada sin atribuirle una profundidad o una decisión ajedrecística que
+no llegó a completarse.
+
+Los casos de interrupción anteriores a la primera iteración conservan la
+jugada legal de respaldo heredada.
+
+En estos casos no se inventan puntuaciones, variantes principales ni
+profundidades confirmadas.
+
+Las resoluciones terminales en la raíz también se distinguen de las búsquedas
+ordinarias. Una profundidad anunciada por el protocolo no se interpreta
+automáticamente como una profundidad efectivamente completada.
+
+Integridad de puntuaciones y mediciones temporales:
+
+Se conservan separadamente las puntuaciones en centipeones y las puntuaciones
+de mate, incluyendo sus valores, perspectivas y cotas.
+
+Las puntuaciones de mate no se convierten artificialmente en centipeones para
+calcular promedios.
+
+El tiempo interno reportado por UCI se distingue de la duración externa
+medida desde el envío de go hasta la recepción de bestmove.
+
+La duración externa puede incluir costes de comunicación y el tramo
+posterior a la última línea info, por lo que no se considera equivalente al
+tiempo interno de la última iteración confirmada.
+
+Cuando el tiempo interno es cero por falta de resolución temporal, se
+conserva el valor bruto sin calcular un NPS derivado artificial.
+
+Los valores cero, NO DISPONIBLE y NO APLICA permanecen diferenciados.
+
+Los valores agregados de NPS se calculan mediante:
+
+NPS agregado = suma de nodos / suma de tiempos compatibles
+
+No se utiliza la media aritmética simple de los NPS individuales como
+sustituto de esta relación.
+
+Las muestras incompletas, incompatibles o sin resolución temporal se
+identifican y excluyen explícitamente de los agregados correspondientes.
+
+Comparación reproducible a profundidad fija:
+
+El procedimiento de comparación entre alpha-002 y alpha-003 utiliza las
+mismas posiciones raíz, historiales, profundidades y opciones efectivas.
+
+Se realizaron cinco repeticiones medidas por posición y versión, además de
+calentamientos excluidos de los resúmenes.
+
+El orden de ejecución de las versiones fue alternado y se utilizaron
+procesos nuevos para las muestras correspondientes.
+
+La comparación determinista verificó:
+
+- bestmove;
+- profundidad;
+- puntuación;
+- variante principal;
+- nodos;
+- seldepth.
+
+En la primera comparación repetida se obtuvieron:
+
+- 34/34 posiciones candidatas procesadas;
+- 340 búsquedas medidas;
+- 68 calentamientos excluidos;
+- 408 registros UCI;
+- 170/170 parejas de comparación entre versiones con resultado MATCH.
+
+La validación integral posterior reprodujo las pasadas ordinaria y técnica,
+obteniendo:
+
+- 816/816 búsquedas ejecutadas;
+- 340/340 parejas de comparación entre versiones con resultado MATCH;
+- 408/408 firmas deterministas coincidentes en los cotejos entre pasadas y
+  con los registros históricos correspondientes;
+- 68/68 grupos reproducibles por pasada;
+- 816 registros UCI conservados;
+- 12/12 valores de NPS recalculados por estrato.
+
+Estos resultados confirman la conservación del comportamiento determinista
+de búsqueda dentro de las condiciones y posiciones verificadas.
+
+No constituyen una demostración de equivalencia universal entre las versiones.
+
+Aislamiento de procesos y persistencia de caché:
+
+Se verificó el aislamiento entre búsquedas sucesivas, incluyendo:
+
+- posiciones raíz;
+- historiales de repetición;
+- contadores;
+- solicitudes stop;
+- resultados de búsqueda;
+- causas de terminación.
+
+La caché heredada de reconocimiento de posiciones muertas se trató
+separadamente del estado transitorio de búsqueda.
+
+En la posición estructural reservada para esta comprobación, la primera
+consulta desde un proceso nuevo examinó 1152 estados sin acierto de caché.
+
+Una consulta posterior en el mismo proceso, después de ucinewgame, conservó
+la clasificación y obtuvo un acierto de caché sin examinar nuevos estados.
+
+Se verificó también que un proceso nuevo comienza sin las entradas de esa
+caché estática.
+
+Por tanto, ucinewgame no se presenta como un mecanismo de vaciado completo
+de todas las cachés internas del motor.
+
+Esta distinción evita comparaciones incorrectas entre mediciones realizadas
+con diferentes estados de proceso.
+
+Control de tiempo, interrupciones e incidencias:
+
+Se conservaron los contratos heredados de FixedDepth, MoveTime, ClockTime
+e Infinite.
+
+Las pruebas de MoveTime verificaron la convención heredada del límite suave
+equivalente al 85 % del límite duro solicitado.
+
+Para un presupuesto de 1000 ms se conservaron:
+
+soft limit 850 ms
+hard limit 1000 ms
+
+Se completaron 30/30 búsquedas de validación en Release y 30/30 en Debug
+bajo las condiciones correspondientes.
+
+También se verificaron:
+
+- procesamiento concurrente de isready;
+- continuidad de Infinite;
+- respuesta cooperativa a stop;
+- conservación del último resultado confirmado;
+- cierre mediante quit durante una búsqueda activa;
+- cierre mediante fin de entrada estándar;
+- ausencia de procesos de cálculo huérfanos en las rutas verificadas.
+
+Los mecanismos externos de protección permiten recuperar el control cuando
+un proceso no responde dentro de los límites establecidos.
+
+Las terminaciones forzadas no se clasifican como respuestas UCI
+satisfactorias.
+
+Las pruebas con simuladores verificaron la detección explícita de:
+
+- terminaciones inesperadas;
+- respuestas bestmove ilegales;
+- respuestas bestmove duplicadas;
+- respuestas bestmove 0000 en posiciones no terminales;
+- protocolos truncados;
+- bloqueos;
+- interrupciones externas.
+
+Las incidencias permanecen visibles en los registros y resúmenes, sin
+convertirse silenciosamente en resultados válidos.
+
+Perfilado de CPU:
+
+Se estableció un procedimiento de perfilado externo del ejecutable Release,
+utilizando sus símbolos correspondientes.
+
+La validación mediante Visual Studio permitió identificar actividad en las
+siguientes áreas:
+
+- búsqueda principal;
+- búsqueda de quietud;
+- generación y legalidad de jugadas;
+- evaluación;
+- repetición y reglas de tablas.
+
+El procedimiento distingue el coste propio de una función del coste
+inclusivo correspondiente a su ejecución y a las funciones invocadas
+desde ella.
+
+En una de las sesiones de perfilado se observaron los siguientes resultados:
+
+alphaBeta:
+    CPU inclusiva: 99,94 %
+    CPU propia: 0,16 %
+
+quiescence:
+    CPU inclusiva: 87,05 %
+    CPU propia: 0,69 %
+
+generateLegalMoves:
+    CPU inclusiva: 74,28 %
+    CPU propia: 9,36 %
+
+Estos porcentajes corresponden a la carga y sesión de perfilado verificadas.
+
+Los costes inclusivos pueden solaparse debido al anidamiento de llamadas y
+no deben sumarse como componentes independientes del coste total.
+
+Los resultados proporcionan evidencia técnica para orientar futuras
+optimizaciones, pero no representan una distribución universal del coste
+computacional del motor.
+
+Sobrecoste de observación:
+
+Se verificó que la instrumentación y los procedimientos de observación no
+alteran intencionalmente las decisiones ni el ordenamiento de búsqueda.
+
+La comparación entre las modalidades ordinaria, técnica y de perfilado
+obtuvo:
+
+- 36/36 firmas deterministas coincidentes;
+- 30 mediciones;
+- seis calentamientos.
+
+Los sobrecostes observados fueron:
+
+- Diagnostics: +5,2366 % en una de las baterías;
+- Diagnostics: +4,6996 % en otra batería;
+- perfilado mediante Windows Performance Recorder: +0,7686 %.
+
+Los resultados se mantuvieron dentro de los presupuestos de sobrecoste
+establecidos en CAL v1 para las cargas verificadas.
+
+Los tiempos obtenidos durante el perfilado no se utilizan como sustitutos
+de las mediciones ordinarias de velocidad.
+
+Memoria y estabilidad:
+
+Se implementó muestreo externo de memoria con identificación de la métrica,
+unidades, frecuencia efectiva y proceso observado.
+
+El máximo registrado se interpreta como un pico observado mediante
+muestreo, no como un máximo exacto entre muestras.
+
+Las muestras ausentes no se convierten en valores cero.
+
+En el ensayo formal complementario de estabilidad continua del ejecutable
+Release se obtuvieron:
+
+- duración: 600,0001641 segundos;
+- 6000/6000 muestras válidas;
+- tiempo directo de CPU: 591,90625 segundos;
+- utilización equivalente al 98,6675 % de un núcleo;
+- actividad durante los 600 segundos;
+- máximo intervalo sin progreso: 0,1018301 segundos;
+- pico observado de memoria privada: 1851392 bytes;
+- un único bestmove al finalizar;
+- cierre del proceso con código de salida 0;
+- conservación de la huella SHA-256 del ejecutable.
+
+El pico observado de memoria privada permaneció por debajo del presupuesto
+de 16 MiB establecido para ese ensayo.
+
+Adicionalmente, se completaron veinte ciclos sucesivos de búsqueda y parada
+dentro de un mismo proceso.
+
+Resultado:
+
+20/20 ciclos PASS
+
+No se detectaron bloqueos, fallos ni contaminación indebida del estado de
+búsqueda durante esos ciclos.
+
+Análisis de partidas en formato PGN:
+
+Se implementó y validó un procedimiento de lectura y análisis de resultados
+competitivos.
+
+La infraestructura conserva:
+
+- identidad del motor objetivo;
+- identidad de los rivales;
+- versiones y huellas disponibles;
+- condiciones de juego;
+- resultados por color;
+- partidas previstas;
+- partidas importadas;
+- partidas definitivas;
+- incidencias;
+- exclusiones justificadas.
+
+Los comentarios, las anotaciones de evaluación, los NAG y las variantes
+secundarias no se interpretan como resultados principales de nuevas
+partidas.
+
+Se verificó la detección de:
+
+- archivos vacíos;
+- partidas con resultado no definitivo;
+- registros truncados;
+- contradicciones entre etiquetas y resultados principales;
+- importaciones duplicadas;
+- identificadores contradictorios;
+- mezclas de condiciones incompatibles.
+
+Las partidas legítimas con secuencias de jugadas idénticas no se excluyen
+automáticamente cuando disponen de identidades diferenciadas.
+
+Cuando la identidad disponible resulta insuficiente, se registra la
+incertidumbre correspondiente en lugar de certificar una deduplicación
+perfecta.
+
+Los resultados procedentes de distintos rivales, versiones, ritmos o
+políticas de adjudicación se mantienen en estratos compatibles.
+
+Un agregado descriptivo de condiciones incompatibles no se presenta como
+una inferencia estadística válida.
+
+Método de análisis estadístico:
+
+Se estableció el método H95-G/1, basado en un intervalo conservador de
+Hoeffding agrupado.
+
+La unidad mínima de agrupación es la pareja de partidas con colores
+intercambiados.
+
+Las parejas que comparten una apertura o familia dependiente se agrupan
+para evitar tratar artificialmente cada partida como una observación
+independiente.
+
+La agrupación, los pesos y la regla de parada deben establecerse antes de
+observar los resultados.
+
+Para grupos completos y compatibles se utilizan:
+
+N = número de partidas definitivas incluidas.
+
+n_g = número de partidas del grupo g.
+
+x_g = puntos del motor objetivo en el grupo g / n_g.
+
+w_g = n_g / N.
+
+p = suma(w_g * x_g).
+
+epsilon = raíz cuadrada de [ln(40) * suma(w_g^2) / 2].
+
+IC = [máximo(0, p - epsilon), mínimo(1, p + epsilon)].
+
+El método supone independencia entre grupos, sin exigir independencia
+entre las partidas de un mismo grupo.
+
+El procedimiento no certifica inferencia estadística cuando faltan datos
+esenciales del diseño, existen agrupaciones incompatibles, la serie está
+incompleta o hay menos de dos grupos.
+
+El método fue verificado mediante oráculos numéricos y conjuntos
+artificiales de resultados.
+
+Uno de los controles, denominado STATS-20, utiliza veinte partidas
+artificiales distribuidas en diez grupos de dos partidas.
+
+Resultados del motor objetivo:
+
+- ocho victorias;
+- seis tablas;
+- seis derrotas;
+- once puntos de veinte;
+- puntuación relativa: 55 %.
+
+El intervalo conservador obtenido fue:
+
+[0,1205305916532624; 0,9794694083467377]
+
+La coincidencia con el cálculo independiente se verificó dentro de la
+tolerancia establecida.
+
+Las partidas artificiales utilizadas para estos controles no constituyen
+partidas competitivas disputadas por PHILOCHESS.
+
+El método también permite calcular el Elo relativo local equivalente a
+una puntuación mediante:
+
+ELO(p) = 400 * log10(p / (1 - p))
+
+para valores de p estrictamente comprendidos entre 0 y 1.
+
+Los extremos de puntuación no se convierten artificialmente en estimaciones
+Elo finitas.
+
+Las estimaciones quedan limitadas al rival, diseño y condiciones del
+enfrentamiento correspondiente.
+
+No constituyen clasificaciones Elo FIDE, CCRL ni de otros sistemas externos.
+
+La amplitud de los intervalos con pocos grupos se reconoce como una
+limitación estadística del diseño.
+
+La inclusión del valor 0,5 en un intervalo de confianza no demuestra
+equivalencia entre motores.
+
+Validación histórica de regresión — Release y Debug:
+
+Se conservó la estructura modular establecida en alpha-002.
+
+Las compilaciones Release|x64 y Debug|x64 fueron verificadas, incluyendo:
+
+- correspondencia de los 25 archivos .cpp;
+- correspondencia de las 20 cabeceras;
+- identificación independiente de ejecutables y símbolos;
+- conservación de los hooks IASC exclusivamente operativos en Debug;
+- conservación de las interfaces y contratos UCI relevantes.
+
+El inventario integrado de reglas de tablas se ejecutó en ambas
+configuraciones.
+
+Resultados:
+
+Release: 64/64 PASS
+Debug: 64/64 PASS
+
+Se conservaron los ocho bloques de ocho pruebas y la estructura del
+inventario integrado.
+
+La clasificación histórica del inventario general permaneció en:
+
+PASS: 45
+FAIL: 0
+OPEN: 9
+BASELINE: 10
+
+También se conservaron los resultados perft heredados:
+
+24/24 PASS
+
+La validación de MultiPV incluyó los valores 1, 3 y 16, así como una
+posición raíz con menos jugadas legales que el número de variantes
+solicitado.
+
+Resultados:
+
+Release: 4/4 PASS
+Debug: 4/4 PASS
+
+Se verificó la legalidad de las variantes, el orden de los rangos y la
+conservación del oráculo principal de MultiPV 1.
+
+La activación y desactivación de Diagnostics conservó las decisiones,
+nodos y variantes principales en las pruebas correspondientes.
+
+La salida ordinaria permaneció limpia de telemetría técnica innecesaria,
+mientras que los errores relevantes continuaron siendo visibles.
+
+Inventario de validación de alpha-003:
+
+Se diseñó, ejecutó y auditó un inventario específico de 54 pruebas
+técnicas organizadas en ocho áreas.
+
+Área A — Identidad, configuración y corpus
+8 pruebas
+
+Área B — Contabilidad y significado de las métricas
+8 pruebas
+
+Área C — Profundidad fija, repetición y aislamiento
+6 pruebas
+
+Área D — Tiempo, interrupciones y fallos de ejecución
+6 pruebas
+
+Área E — Perfilado, sobrecoste y memoria
+6 pruebas
+
+Área F — Compilación y regresión heredada
+4 pruebas
+
+Área G — PGN, agrupación y análisis estadístico
+12 pruebas
+
+Área H — Exportación, integración y cierre
+4 pruebas
+
+Total:
+
+54 pruebas
+
+Resultado final:
+
+Área A: 8/8 PASS
+Área B: 8/8 PASS
+Área C: 6/6 PASS
+Área D: 6/6 PASS
+Área E: 6/6 PASS
+Área F: 4/4 PASS
+Área G: 12/12 PASS
+Área H: 4/4 PASS
+
+TOTAL: 54/54 PASS (100 %)
+FAIL: 0
+INCOMPLETA: 0
+BLOQUEADA: 0
+Pendientes: 0
+
+Clasificación de evidencia: FUERTE en las 54 pruebas.
+
+Estado del inventario: CERRADO.
+
+Las ejecuciones adicionales, repeticiones, variantes de prueba y baterías
+históricas no fueron contabilizadas artificialmente como nuevas pruebas
+del inventario de alpha-003.
+
+Validación práctica mediante enfrentamientos — Myracle Chess GUI:
+
+Como parte de la prueba de integración y cierre A003-H04, se realizó
+un piloto competitivo entre PHILOCHESS 0.3-alpha-002 y
+PHILOCHESS 0.3-alpha-003.
+
+El objetivo fue validar el procedimiento completo de preparación,
+ejecución, registro, importación y análisis de una serie real de partidas.
+
+El piloto no fue diseñado para demostrar superioridad estadística ni
+equivalencia de fuerza de juego entre versiones.
+
+Condiciones del piloto oficial:
+
+- control de tiempo: 900+10, equivalente a 15 minutos más 10 segundos por
+  jugada;
+- ocho partidas previstas;
+- cuatro parejas de partidas con colores intercambiados;
+- posiciones iniciales establecidas previamente;
+- identificación de los ejecutables participantes;
+- condiciones de juego y adjudicación documentadas;
+- conservación de PGN, registros de ejecución y evidencias disponibles.
+
+Resultado:
+
+PHILOCHESS 0.3-alpha-003: 5/8 puntos (62,5 %).
+PHILOCHESS 0.3-alpha-002: 3/8 puntos (37,5 %).
+
+Las ocho partidas previstas fueron completadas.
+
+Como comprobación complementaria se conservó la serie Preflight v2,
+disputada con un control de tiempo de 120+1, equivalente a dos minutos
+más un segundo por jugada.
+
+Resultado:
+
+PHILOCHESS 0.3-alpha-003: 2/8 puntos (25 %).
+PHILOCHESS 0.3-alpha-002: 6/8 puntos (75 %).
+
+En esta serie se registraron dos derrotas por tiempo de alpha-003.
+
+Estas incidencias se conservaron como evidencia diagnóstica de las
+limitaciones observadas bajo el control de tiempo 2+1.
+
+Los resultados de ambas series no se combinaron para formular una
+conclusión estadística de fuerza de juego, dado que corresponden a
+controles temporales diferentes.
+
+La validación conjunta confirmó:
+
+- 16/16 partidas con PGN legales y coherentes;
+- coincidencia exacta de las ocho FEN iniciales entre ambas series;
+- negociación UCI documentada;
+- trazabilidad de las ejecuciones;
+- conservación de resultados e incidencias.
+
+Las dos pérdidas por tiempo registradas en Preflight v2 no invalidan el
+piloto oficial a 900+10 ni el cumplimiento del criterio de aceptación
+de A003-H04.
+
+Sin embargo, constituyen evidencia relevante para los futuros trabajos
+de gestión adaptativa del tiempo y asignación de presupuesto de búsqueda.
+
+El resultado favorable de alpha-003 en el piloto oficial tampoco
+constituye evidencia suficiente de una mejora de fuerza de juego derivada
+de la nueva infraestructura.
+
+Evidencias y cierre formal:
+
+La adjudicación final de las 54 pruebas se apoya en la Matriz de Auditoría
+v31 y en los registros de evidencia y dictámenes EV-01–EV-53.
+
+Matriz de auditoría:
+
+PHILOCHESS_0.3-alpha-003_Matriz_Auditoria_54_Dictamen_20261130_v31.xlsx
+
+SHA-256:
+
+cc187669983ff83eebd78d7821dee46cd7d6ff120f57668726e88a86e2c1c660
+
+Dictamen de integración y cierre del piloto:
+
+PHILOCHESS_0.3-alpha-003_H04_Dictamen_20261130.zip
+
+SHA-256:
+
+adf354f1d652d2cb4e1ad5aeb39186c36fad3f480ad8b2b2962ed06fbd22df4b
+
+Los contratos, objetivos y criterios de aceptación originales de las 54
+pruebas se conservaron.
+
+Las incidencias detectadas durante el proceso de validación, sus
+correcciones y las comprobaciones posteriores quedaron documentadas en
+las evidencias correspondientes.
+
+Limitaciones conocidas y objetivos excluidos deliberadamente:
+
+- Alpha-003 no introduce una nueva arquitectura de búsqueda.
+- No se introduce una mejora intencional de fuerza de juego.
+- No se rediseña la evaluación ajedrecística heredada.
+- No se ha implementado hashing Zobrist.
+- No se ha implementado una tabla de transposición.
+- No se ha implementado ordenamiento por hash move.
+- No se han implementado las heurísticas killer e history.
+- No se han implementado aspiration windows.
+- No se ha implementado Principal Variation Search.
+- No se ha implementado Static Exchange Evaluation ni poda basada en SEE.
+- No se han implementado Late Move Reductions.
+- La búsqueda de quietud todavía requiere optimización posterior.
+- La política conservadora de gestión del tiempo permanece esencialmente
+  heredada.
+- Las pérdidas por tiempo observadas bajo el ritmo 2+1 requieren
+  investigación posterior.
+- Las referencias ajedrecísticas provisionales del corpus no constituyen
+  necesariamente soluciones definitivas.
+- El corpus de 34 posiciones no representa la totalidad de las posiciones
+  que puede encontrar el motor.
+- Los resultados de perfilado dependen de la carga, compilación y
+  condiciones de ejecución.
+- Las mediciones de memoria mediante muestreo no garantizan la
+  identificación de máximos instantáneos entre muestras.
+- El método estadístico H95-G/1 es deliberadamente conservador.
+- Los pilotos de ocho partidas no permiten demostrar pequeñas ganancias
+  de fuerza ni equivalencia estadística.
+- La ampliación del corpus queda reservada para una versión posterior
+  de PHILOCHESS Benchmark.
+- La incorporación de nuevos mecanismos de búsqueda y evaluación
+  permanece reservada para los siguientes alphas.
+
+Conclusión:
+
+PHILOCHESS 0.3-alpha-003 — Evaluación reproducible del rendimiento, perfilado
+y análisis estadístico de enfrentamientos fue implementado, validado y
+aceptado satisfactoriamente.
+
+PHILOCHESS dispone ahora de:
+
+- un contrato explícito de medición;
+- un corpus estructurado de posiciones de referencia;
+- un procedimiento versionado de calibración;
+- identificación reproducible de archivos y ejecutables;
+- automatización de búsquedas y comparaciones entre versiones;
+- validación de entradas ajedrecísticas e historiales;
+- contabilidad diferenciada de métricas de búsqueda;
+- separación entre trabajo confirmado y trabajo consumido;
+- mediciones temporales internas y externas diferenciadas;
+- registro explícito de causas de terminación;
+- mecanismos externos de protección frente a incidencias;
+- procedimientos de perfilado de CPU;
+- medición del sobrecoste de observación;
+- muestreo externo de memoria;
+- procedimientos de validación de estabilidad;
+- lectura estructurada de partidas PGN;
+- mecanismos de detección de inconsistencias y duplicados;
+- agrupación de resultados por condiciones compatibles;
+- análisis estadístico conservador de enfrentamientos;
+- estimaciones Elo relativas al diseño correspondiente;
+- exportación estructurada mediante JSON y CSV;
+- trazabilidad entre entradas, manifiestos, registros y resultados;
+- reproducción integral de las pasadas ordinaria y técnica;
+- conservación de la estructura modular heredada;
+- conservación de los contratos relevantes de búsqueda y UCI;
+- conservación de MultiPV;
+- regresión histórica satisfactoria en Release y Debug;
+- validación mediante un piloto competitivo real;
+- cierre acumulativo de 54/54 pruebas PASS con evidencia FUERTE.
+
+La validación confirmó la conservación del comportamiento determinista
+de búsqueda dentro del corpus y las condiciones verificadas.
+
+No se detectaron regresiones funcionales heredadas en las baterías
+finales de aceptación.
+
+Las incidencias competitivas observadas quedaron documentadas y no
+fueron confundidas con fallos del procedimiento de medición y análisis.
+
+Alpha-003 establece la infraestructura metodológica necesaria para que
+las futuras modificaciones del motor puedan evaluarse mediante evidencia
+reproducible, diferenciando los cambios reales de comportamiento,
+rendimiento y fuerza de juego de las variaciones propias de la ejecución
+y de la incertidumbre estadística.
+
+PHILOCHESS puede ahora afrontar las siguientes etapas de desarrollo con
+una línea base identificada, una metodología de comparación establecida
+y procedimientos explícitos de medición y validación.
+
+Por tanto, PHILOCHESS 0.3-alpha-003 se considera desarrollado, validado,
+aceptado y cerrado satisfactoriamente.
+
+La siguiente versión planificada es:
+
+PHILOCHESS 0.3-alpha-004 — Integración de hashing Zobrist y tabla de
+transposición
