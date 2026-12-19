@@ -1432,3 +1432,965 @@ The next planned version is:
 
 PHILOCHESS 0.3-alpha-003 — Reproducible Benchmarking, Profiling, and
 Statistical Match Analysis
+
+===============================================================================
+
+Date: November 30, 2026
+
+PHILOCHESS 0.3-alpha-003 — Reproducible Benchmarking, Profiling, and
+Statistical Match Analysis
+
+A reproducible benchmarking, technical profiling, and statistical
+match-analysis infrastructure was implemented and validated for PHILOCHESS.
+
+Technical milestone:
+
+PHILOCHESS now has a methodology and a set of tools that allow the behavior
+of different engine versions to be measured, compared, and documented under
+controlled, identifiable, and reproducible conditions.
+
+The infrastructure distinguishes changes in deterministic search behavior
+from execution-dependent timing variation, instrumentation overhead,
+technical incidents, and differences observed in competitive results.
+
+The methodological principle governing this version is:
+
+“Alpha-003 is a transformation of the measurement and validation
+infrastructure, not a transformation intended to directly increase
+playing strength.”
+
+This is the third version of the PHILOCHESS 0.3 development cycle.
+
+It builds directly on the validated and closed version:
+
+PHILOCHESS 0.3-alpha-002 — Engine Modularization and Interface Separation
+
+without modifying that closed baseline.
+
+Baseline problem:
+
+PHILOCHESS 0.3-alpha-002 already had a modular architecture, diagnostic
+mechanisms, internal search counters, and an established historical
+regression infrastructure.
+
+However, it did not yet have an integrated procedure capable of:
+
+- unambiguously identifying executables and measurement conditions;
+- systematically executing a common chess corpus across different versions;
+- reproducing fixed-depth comparisons;
+- separating committed search results from work consumed during incomplete
+  iterations;
+- distinguishing different timing windows;
+- measuring the overhead associated with engine observation;
+- interpreting external CPU utilization profiles;
+- recording and analyzing memory behavior;
+- processing competitive results according to explicit statistical criteria;
+- retaining structured inputs, configurations, results, incidents, and
+  evidence for each execution.
+
+Alpha-003 was designed to establish this infrastructure before introducing
+the search and evaluation modifications planned for subsequent versions of
+the development cycle.
+
+Baseline:
+
+The historical Windows executable used as the reference was:
+
+PHILOCHESS 0.3-alpha-002.exe
+
+SHA-256:
+
+29fdb7946fb9afb554e330bbe6ae67b89f5679038a86a800238b9e4b3bc50bfd
+
+The identity of this executable was preserved throughout the validation
+process. Auxiliary builds were identified separately and did not replace
+the historical executable.
+
+Alpha-003 preserves the capabilities established in previous versions,
+including:
+
+- legal move generation and move application;
+- FEN loading and special-move handling;
+- position-history reconstruction;
+- integrated draw-rule handling;
+- material evaluation;
+- PHILOCHESS PST v1;
+- PHILOCHESS Mobility v1;
+- phase calculation and king-table interpolation;
+- alpha-beta search;
+- quiescence search;
+- move ordering;
+- iterative deepening;
+- principal-variation construction;
+- MultiPV;
+- FixedDepth, MoveTime, ClockTime, and Infinite modes;
+- concurrent UCI search control;
+- cooperative interruption and preservation of completed iterations;
+- separation between normal UCI reporting and technical diagnostics;
+- modular source structure;
+- historical testing and regression infrastructure.
+
+New alpha-003 functionality:
+
+- Established a measurement contract defining the meaning, scope, and
+  comparability of metrics.
+- Implemented a structured reader for the position corpus.
+- Added validation mechanisms for FENs, reference moves, alternatives, and
+  move histories.
+- Implemented an automated search runner and cross-version comparison
+  procedure.
+- Added identification of files, executables, configurations, and evidence
+  through SHA-256 fingerprints.
+- Established a versioned calibration and execution manifest.
+- Established explicit policies for warm-up, repetition, execution order,
+  and process isolation.
+- Extended the engine's technical observability through measurement
+  instrumentation.
+- Established a distinction between committed iteration results and total
+  consumed work.
+- Added recording of search termination and interruption causes.
+- Implemented external safeguards against hangs and defective UCI responses.
+- Added external timing independent of the internal time reported by
+  the engine.
+- Established an external CPU profiling procedure.
+- Added measurement of diagnostic and profiling overhead.
+- Implemented external memory sampling.
+- Established validation procedures for continuous stability and
+  successive search-and-stop cycles.
+- Implemented a PGN game reader and analyzer.
+- Added mechanisms for detecting duplicates, inconsistencies, and
+  incomplete results.
+- Established a conservative statistical method based on opening groups
+  and reversed-color pairs.
+- Added calculation of scores, confidence intervals, and match-relative
+  Elo estimates.
+- Implemented structured result export through JSON and CSV.
+- Added mechanisms for reproducing and reconciling results with their
+  original manifests and records.
+
+Reference corpus — PHILOCHESS Benchmark v1:
+
+A corpus of 34 candidate positions, consecutively identified from
+PHI-CAND-001 through PHI-CAND-034, was used.
+
+Reference document:
+
+PHILOCHESS_Benchmark_v1.txt
+
+SHA-256:
+
+cf8124dbfa284ae1230b6b154713e8eddf1c3db12a9e717190a355b7cbac5306
+
+Structured import preserved:
+
+- all 34 original identifiers;
+- FEN positions;
+- position provenance;
+- the side to move;
+- move numbers;
+- historical moves;
+- reference moves;
+- fifteen alternatives distributed across ten records;
+- tags and notes;
+- the move histories of PHI-CAND-004 and PHI-CAND-005;
+- the provisional classification of the positions.
+
+Category C reference moves were not treated as definitive chess solutions.
+
+A discrepancy between the move selected by the engine and a provisional
+reference does not automatically constitute a chess error.
+
+This distinction allows the corpus to be used as an observation and
+comparison instrument without attributing to it a degree of chess
+authority that has not yet been established.
+
+Artificial inputs, UCI simulators, and negative cases used during
+technical validation were not added to the original chess corpus.
+
+Corpus expansion and the treatment of reserved positions were postponed
+to PHILOCHESS Benchmark v2.
+
+Measurement contract and calibration:
+
+The procedure was established from the document:
+
+PHILOCHESS_0.3-alpha-003_Contrato_de_Medicion_ES_v0.5.txt
+
+SHA-256:
+
+77714fb9491fd8c04a7e8910dc7a8dd0a08f990527fbc35d42aa344913a1af37
+
+CAL v1 was established as the calibration manifest.
+
+CAL v1 defines the conditions applicable to executions, including:
+
+- search depths;
+- time budgets;
+- number of repetitions;
+- warm-ups excluded from measurements;
+- alternating version execution order;
+- use of new or reused processes;
+- separation between ordinary and technical runs;
+- stop-response deadlines;
+- external safeguard and termination mechanisms;
+- timing-measurement tolerances;
+- memory metric and budget;
+- stability-run duration;
+- permitted observation overhead;
+- competitive-pilot configuration and statistical grouping.
+
+Calibration parameters were fixed and versioned before formal acceptance.
+
+Results were evaluated against the established criteria without
+subsequently changing the inventory requirements to obtain favorable
+outcomes.
+
+Search-metric semantics:
+
+Alpha-003 establishes an explicit distinction between:
+
+- main-search nodes;
+- quiescence-search nodes;
+- total nodes;
+- static evaluations;
+- reported depth;
+- completed depth;
+- confirmed selective depth;
+- accumulated selective depth;
+- committed search work;
+- total consumed work;
+- internal search time;
+- external execution duration;
+- reported NPS;
+- derived NPS.
+
+The node-accounting relationship is preserved as:
+
+total_nodes = main_nodes + qnodes
+
+The number of static evaluations is not necessarily identified with the
+number of nodes.
+
+Internal states examined by the dead-position recognition mechanism are
+not artificially added to the search-node count.
+
+The inherited start-position depth-4 oracle was:
+
+main_nodes 1590
+qnodes 15532
+total_nodes 17122
+score cp 0
+PV b1c3 b8c6 g1f3 g8f6
+bestmove b1c3
+seldepth 16
+
+At depth 1, the following values were preserved:
+
+main_nodes 0
+qnodes 20
+total_nodes 20
+static evaluations 21
+
+These results were preserved in comparisons involving the baseline and
+the candidate Release and Debug builds.
+
+Time and NPS were not used as deterministic equality oracles.
+
+Committed results and consumed work:
+
+The last fully completed iteration remains the committed search result.
+
+When a subsequent iteration is interrupted:
+
+- the committed score is preserved;
+- the committed principal variation is preserved;
+- bestmove is derived from the committed result;
+- the incomplete iteration is discarded as a search result;
+- additional consumed work may be recorded separately.
+
+This separation allows the computational cost of a discarded iteration
+to be identified without attributing to it a depth or chess decision
+that was never completed.
+
+Interruption before the first iteration preserves the inherited legal
+fallback move.
+
+No confirmed score, principal variation, or completed depth is invented
+in such cases.
+
+Terminal root resolutions are also distinguished from ordinary searches.
+A depth reported through the protocol is not automatically interpreted
+as an actually completed search depth.
+
+Score and timing integrity:
+
+Centipawn scores and mate scores are retained separately, including their
+values, perspectives, and bounds.
+
+Mate scores are not artificially converted into centipawns for averaging.
+
+The internal time reported through UCI is distinguished from the external
+duration measured from sending go until receiving bestmove.
+
+External duration may include communication costs and the interval
+following the final info line. It is therefore not considered equivalent
+to the internal time of the last committed iteration.
+
+When internal time is zero because of insufficient timing resolution,
+the raw value is retained without calculating an artificial derived NPS.
+
+Zero, NOT AVAILABLE, and NOT APPLICABLE remain distinct.
+
+Aggregate NPS values are calculated through:
+
+Aggregate NPS = sum of nodes / sum of compatible times
+
+The simple arithmetic mean of individual NPS values is not used as a
+substitute for this relationship.
+
+Incomplete, incompatible, or temporally unresolved samples are
+identified and explicitly excluded from the corresponding aggregates.
+
+Reproducible fixed-depth comparison:
+
+The alpha-002/alpha-003 comparison procedure uses the same root positions,
+histories, search depths, and effective options.
+
+Five measured repetitions were performed for each position and version,
+in addition to warm-ups excluded from summaries.
+
+Version execution order was alternated, and new processes were used
+for the corresponding samples.
+
+The deterministic comparison verified:
+
+- bestmove;
+- depth;
+- score;
+- principal variation;
+- nodes;
+- seldepth.
+
+The first repeated comparison produced:
+
+- 34/34 candidate positions processed;
+- 340 measured searches;
+- 68 excluded warm-ups;
+- 408 UCI logs;
+- 170/170 cross-version comparison pairs with a MATCH result.
+
+The subsequent integrated validation reproduced the ordinary and technical
+runs, obtaining:
+
+- 816/816 searches executed;
+- 340/340 cross-version comparison pairs with a MATCH result;
+- 408/408 matching deterministic signatures in comparisons across runs
+  and against the corresponding historical records;
+- 68/68 reproducible groups per run;
+- 816 retained UCI logs;
+- 12/12 NPS values recalculated by stratum.
+
+These results confirm preservation of deterministic search behavior within
+the verified conditions and positions.
+
+They do not constitute a demonstration of universal equivalence between
+versions.
+
+Process isolation and cache persistence:
+
+Isolation between successive searches was verified, including:
+
+- root positions;
+- repetition histories;
+- counters;
+- stop requests;
+- search results;
+- termination causes.
+
+The inherited dead-position recognition cache was treated separately
+from transient search state.
+
+In the structural position reserved for this verification, the first
+query from a new process examined 1152 states without a cache hit.
+
+A subsequent query within the same process, after ucinewgame, preserved
+the classification and obtained a cache hit without examining additional
+states.
+
+It was also verified that a new process starts without the entries of
+that static cache.
+
+Consequently, ucinewgame is not presented as a mechanism for completely
+clearing every internal engine cache.
+
+This distinction prevents incorrect comparisons between measurements
+obtained under different process states.
+
+Time control, interruptions, and incidents:
+
+The inherited FixedDepth, MoveTime, ClockTime, and Infinite contracts
+were preserved.
+
+MoveTime tests verified the inherited convention under which the soft
+limit corresponds to 85% of the requested hard limit.
+
+For a budget of 1000 ms, the following limits were preserved:
+
+soft limit 850 ms
+hard limit 1000 ms
+
+A total of 30/30 Release validation searches and 30/30 Debug validation
+searches were completed under the corresponding conditions.
+
+The following were also verified:
+
+- concurrent isready processing;
+- Infinite continuity;
+- cooperative stop response;
+- preservation of the last committed result;
+- closure through quit during an active search;
+- closure through end of standard input;
+- absence of orphaned computation processes in the verified termination
+  paths.
+
+External safeguards allow control to be recovered when a process fails
+to respond within the established deadlines.
+
+Forced termination is not classified as a satisfactory UCI response.
+
+Tests using simulators verified explicit detection of:
+
+- unexpected process termination;
+- illegal bestmove responses;
+- duplicate bestmove responses;
+- bestmove 0000 responses at nonterminal roots;
+- truncated protocols;
+- hangs;
+- external interruptions.
+
+Incidents remain visible in records and summaries rather than being
+silently converted into valid results.
+
+CPU profiling:
+
+An external profiling procedure was established for the Release
+executable using its corresponding symbols.
+
+Validation through Visual Studio identified activity in the following
+areas:
+
+- main search;
+- quiescence search;
+- move generation and legality;
+- evaluation;
+- repetition and draw rules.
+
+The procedure distinguishes a function's self cost from its inclusive
+cost, which includes execution of functions called from it.
+
+The following results were observed in one profiling session:
+
+alphaBeta:
+    Inclusive CPU: 99.94%
+    Self CPU: 0.16%
+
+quiescence:
+    Inclusive CPU: 87.05%
+    Self CPU: 0.69%
+
+generateLegalMoves:
+    Inclusive CPU: 74.28%
+    Self CPU: 9.36%
+
+These percentages correspond to the verified profiling workload and
+session.
+
+Inclusive costs may overlap because of nested function calls and must
+not be added as independent components of the total cost.
+
+The results provide technical evidence to guide future optimizations
+but do not represent a universal distribution of the engine's
+computational cost.
+
+Observation overhead:
+
+It was verified that instrumentation and observation procedures do not
+intentionally alter search decisions or move ordering.
+
+The comparison among ordinary, technical, and profiling modes produced:
+
+- 36/36 matching deterministic signatures;
+- 30 measurements;
+- six warm-ups.
+
+The observed overhead values were:
+
+- Diagnostics: +5.2366% in one test battery;
+- Diagnostics: +4.6996% in another test battery;
+- profiling through Windows Performance Recorder: +0.7686%.
+
+The results remained within the observation-overhead budgets established
+in CAL v1 for the verified workloads.
+
+Profiling times are not used as substitutes for ordinary speed
+measurements.
+
+Memory and stability:
+
+External memory sampling was implemented with identification of the
+metric, units, effective frequency, and observed process.
+
+The recorded maximum is interpreted as an observed sampled peak rather
+than an exact maximum between samples.
+
+Missing samples are not converted into zero values.
+
+The complementary formal continuous-stability run of the Release
+executable produced:
+
+- duration: 600.0001641 seconds;
+- 6000/6000 valid samples;
+- direct CPU time: 591.90625 seconds;
+- utilization equivalent to 98.6675% of one core;
+- activity throughout the 600 seconds;
+- maximum interval without progress: 0.1018301 seconds;
+- observed private-memory peak: 1851392 bytes;
+- exactly one bestmove upon termination;
+- process closure with exit code 0;
+- preservation of the executable's SHA-256 fingerprint.
+
+The observed private-memory peak remained below the 16 MiB budget
+established for that run.
+
+Additionally, twenty successive search-and-stop cycles were completed
+within a single process.
+
+Result:
+
+20/20 cycles PASS
+
+No hangs, failures, or improper search-state contamination were detected
+during these cycles.
+
+PGN game analysis:
+
+A procedure for reading and analyzing competitive results was implemented
+and validated.
+
+The infrastructure retains:
+
+- target-engine identity;
+- opponent identities;
+- available versions and fingerprints;
+- playing conditions;
+- results by color;
+- planned games;
+- imported games;
+- definitive games;
+- incidents;
+- justified exclusions.
+
+Comments, evaluation annotations, NAGs, and secondary variations are not
+interpreted as main results of additional games.
+
+Detection of the following cases was verified:
+
+- empty files;
+- games with nondefinitive results;
+- truncated records;
+- contradictions between tags and main results;
+- duplicate imports;
+- conflicting identifiers;
+- mixtures of incompatible conditions.
+
+Legitimate games containing identical move sequences are not automatically
+excluded when they have distinct identities.
+
+When the available identity information is insufficient, the
+corresponding uncertainty is recorded rather than certifying perfect
+deduplication.
+
+Results from different opponents, versions, time controls, or adjudication
+policies are retained in compatible strata.
+
+A descriptive aggregate of incompatible conditions is not presented as a
+valid statistical inference.
+
+Statistical analysis method:
+
+The H95-G/1 method was established, based on a conservative grouped
+Hoeffding confidence interval.
+
+The minimum grouping unit is the reversed-color game pair.
+
+Pairs sharing an opening or dependent opening family are grouped to
+avoid artificially treating every game as an independent observation.
+
+Grouping, weights, and the stopping rule must be established before
+results are observed.
+
+For complete and compatible groups, the following definitions are used:
+
+N = number of included definitive games.
+
+n_g = number of games in group g.
+
+x_g = target-engine points in group g / n_g.
+
+w_g = n_g / N.
+
+p = sum(w_g * x_g).
+
+epsilon = square root of [ln(40) * sum(w_g^2) / 2].
+
+CI = [maximum(0, p - epsilon), minimum(1, p + epsilon)].
+
+The method assumes independence between groups without requiring
+independence between games within the same group.
+
+The procedure does not certify statistical inference when essential
+design information is missing, incompatible groupings exist, the series
+is incomplete, or fewer than two groups are available.
+
+The method was verified through numerical oracles and artificial
+result sets.
+
+One of the controls, designated STATS-20, uses twenty artificial games
+distributed across ten groups of two games.
+
+Target-engine results:
+
+- eight wins;
+- six draws;
+- six losses;
+- eleven points out of twenty;
+- relative score: 55%.
+
+The resulting conservative interval was:
+
+[0.1205305916532624, 0.9794694083467377]
+
+Agreement with the independent calculation was verified within the
+established tolerance.
+
+The artificial games used in these controls do not constitute competitive
+games played by PHILOCHESS.
+
+The method also allows calculation of the local relative Elo equivalent
+to a score through:
+
+ELO(p) = 400 * log10(p / (1 - p))
+
+for values of p strictly between 0 and 1.
+
+Extreme scores are not artificially converted into finite Elo estimates.
+
+Estimates are limited to the opponent, design, and conditions of the
+corresponding match.
+
+They do not constitute FIDE, CCRL, or other external Elo ratings.
+
+The width of confidence intervals with few groups is acknowledged as a
+statistical limitation of the design.
+
+The inclusion of 0.5 in a confidence interval does not establish
+equivalence between engines.
+
+Historical Regression Validation — Release and Debug:
+
+The modular structure established in alpha-002 was preserved.
+
+The Release|x64 and Debug|x64 builds were verified, including:
+
+- correspondence of all 25 .cpp files;
+- correspondence of all 20 headers;
+- independent identification of executables and symbols;
+- preservation of operational IASC hooks exclusively in Debug;
+- preservation of the relevant UCI interfaces and contracts.
+
+The integrated draw-rule inventory was executed in both configurations.
+
+Results:
+
+Release: 64/64 PASS
+Debug: 64/64 PASS
+
+All eight blocks of eight tests and the integrated inventory structure
+were preserved.
+
+The historical general inventory classification remained:
+
+PASS: 45
+FAIL: 0
+OPEN: 9
+BASELINE: 10
+
+The inherited perft results were also preserved:
+
+24/24 PASS
+
+MultiPV validation included values 1, 3, and 16, as well as a root
+position containing fewer legal moves than the requested number of
+variations.
+
+Results:
+
+Release: 4/4 PASS
+Debug: 4/4 PASS
+
+Variation legality, rank ordering, and preservation of the main
+MultiPV 1 oracle were verified.
+
+Enabling and disabling Diagnostics preserved decisions, nodes, and
+principal variations in the corresponding tests.
+
+Ordinary output remained free of unnecessary technical telemetry,
+while relevant errors remained visible.
+
+Alpha-003 validation inventory:
+
+A dedicated inventory of 54 technical tests was designed, executed,
+and audited across eight areas.
+
+Area A — Identity, Configuration, and Corpus
+8 tests
+
+Area B — Metric Accounting and Meaning
+8 tests
+
+Area C — Fixed Depth, Repetition, and Isolation
+6 tests
+
+Area D — Time, Interruptions, and Execution Failures
+6 tests
+
+Area E — Profiling, Overhead, and Memory
+6 tests
+
+Area F — Build and Inherited Regression
+4 tests
+
+Area G — PGN, Grouping, and Statistical Analysis
+12 tests
+
+Area H — Export, Integration, and Closure
+4 tests
+
+Total:
+
+54 tests
+
+Final result:
+
+Area A: 8/8 PASS
+Area B: 8/8 PASS
+Area C: 6/6 PASS
+Area D: 6/6 PASS
+Area E: 6/6 PASS
+Area F: 4/4 PASS
+Area G: 12/12 PASS
+Area H: 4/4 PASS
+
+TOTAL: 54/54 PASS (100%)
+FAIL: 0
+INCOMPLETE: 0
+BLOCKED: 0
+Pending: 0
+
+Evidence classification: STRONG for all 54 tests.
+
+Inventory status: CLOSED.
+
+Additional executions, repetitions, test variants, and historical
+batteries were not artificially counted as new alpha-003 inventory tests.
+
+Practical Match Validation — Myracle Chess GUI:
+
+As part of integration and closure test A003-H04, a competitive pilot
+was conducted between PHILOCHESS 0.3-alpha-002 and
+PHILOCHESS 0.3-alpha-003.
+
+Its purpose was to validate the complete procedure for preparing,
+executing, recording, importing, and analyzing a real game series.
+
+The pilot was not designed to demonstrate statistical superiority or
+playing-strength equivalence between versions.
+
+Official pilot conditions:
+
+- time control: 900+10, equivalent to 15 minutes plus 10 seconds per move;
+- eight planned games;
+- four reversed-color game pairs;
+- initial positions established in advance;
+- identification of the participating executables;
+- documented playing and adjudication conditions;
+- retention of PGNs, execution records, and available evidence.
+
+Result:
+
+PHILOCHESS 0.3-alpha-003: 5/8 points (62.5%).
+PHILOCHESS 0.3-alpha-002: 3/8 points (37.5%).
+
+All eight planned games were completed.
+
+As a complementary verification, the Preflight v2 series was retained.
+This series was played at 120+1, equivalent to two minutes plus one
+second per move.
+
+Result:
+
+PHILOCHESS 0.3-alpha-003: 2/8 points (25%).
+PHILOCHESS 0.3-alpha-002: 6/8 points (75%).
+
+Two alpha-003 losses on time were recorded in this series.
+
+These incidents were retained as diagnostic evidence of limitations
+observed under the 2+1 time control.
+
+The results of the two series were not combined to formulate a
+statistical playing-strength conclusion because they correspond to
+different time controls.
+
+Combined validation confirmed:
+
+- 16/16 games with legal and coherent PGNs;
+- exact agreement of all eight initial FENs across both series;
+- documented UCI negotiation;
+- execution traceability;
+- preservation of results and incidents.
+
+The two losses on time recorded in Preflight v2 do not invalidate the
+official 900+10 pilot or fulfillment of the A003-H04 acceptance
+criterion.
+
+However, they constitute relevant evidence for future work on adaptive
+time management and search-budget allocation.
+
+The favorable alpha-003 result in the official pilot does not constitute
+sufficient evidence of a playing-strength improvement resulting from
+the new infrastructure.
+
+Evidence and formal closure:
+
+The final adjudication of the 54 tests is supported by Audit Matrix v31
+and evidence records and determinations EV-01–EV-53.
+
+Audit matrix:
+
+PHILOCHESS_0.3-alpha-003_Matriz_Auditoria_54_Dictamen_20261130_v31.xlsx
+
+SHA-256:
+
+cc187669983ff83eebd78d7821dee46cd7d6ff120f57668726e88a86e2c1c660
+
+Pilot integration and closure determination:
+
+PHILOCHESS_0.3-alpha-003_H04_Dictamen_20261130.zip
+
+SHA-256:
+
+adf354f1d652d2cb4e1ad5aeb39186c36fad3f480ad8b2b2962ed06fbd22df4b
+
+The original contracts, objectives, and acceptance criteria of all 54
+tests were preserved.
+
+Incidents detected during the validation process, their corrections,
+and subsequent verification were documented in the corresponding
+evidence records.
+
+Known limitations and deliberately excluded objectives:
+
+- Alpha-003 does not introduce a new search architecture.
+- No intentional playing-strength improvement is introduced.
+- The inherited chess evaluation is not redesigned.
+- No Zobrist hashing is implemented.
+- No transposition table is implemented.
+- No hash-move ordering is implemented.
+- No killer or history heuristics are implemented.
+- No aspiration windows are implemented.
+- No Principal Variation Search is implemented.
+- No Static Exchange Evaluation or SEE-based pruning is implemented.
+- No Late Move Reductions are implemented.
+- Quiescence search still requires later optimization.
+- The conservative time-management policy remains essentially inherited.
+- Losses on time observed under the 2+1 time control require further
+  investigation.
+- Provisional chess references in the corpus do not necessarily
+  constitute definitive solutions.
+- The corpus of 34 positions does not represent every position the engine
+  may encounter.
+- Profiling results depend on the workload, build, and execution
+  conditions.
+- Sampled memory measurements do not guarantee identification of
+  instantaneous maxima between samples.
+- The H95-G/1 statistical method is deliberately conservative.
+- Eight-game pilots cannot demonstrate small strength gains or
+  statistical equivalence.
+- Corpus expansion is reserved for a subsequent version of
+  PHILOCHESS Benchmark.
+- The introduction of new search and evaluation mechanisms remains
+  reserved for subsequent alphas.
+
+Conclusion:
+
+PHILOCHESS 0.3-alpha-003 — Reproducible Benchmarking, Profiling, and
+Statistical Match Analysis was implemented, validated, and accepted
+successfully.
+
+PHILOCHESS now has:
+
+- an explicit measurement contract;
+- a structured corpus of reference positions;
+- a versioned calibration procedure;
+- reproducible identification of files and executables;
+- automated searches and cross-version comparisons;
+- validation of chess inputs and move histories;
+- differentiated search-metric accounting;
+- separation between committed work and consumed work;
+- distinct internal and external timing measurements;
+- explicit recording of termination causes;
+- external safeguards against execution incidents;
+- CPU profiling procedures;
+- observation-overhead measurement;
+- external memory sampling;
+- stability-validation procedures;
+- structured PGN game reading;
+- mechanisms for detecting inconsistencies and duplicates;
+- grouping of results under compatible conditions;
+- conservative statistical match analysis;
+- Elo estimates relative to the corresponding design;
+- structured export through JSON and CSV;
+- traceability among inputs, manifests, logs, and results;
+- end-to-end reproduction of ordinary and technical runs;
+- preservation of the inherited modular structure;
+- preservation of the relevant search and UCI contracts;
+- preservation of MultiPV;
+- successful historical regression in Release and Debug;
+- validation through a real competitive pilot;
+- cumulative closure of 54/54 PASS tests with STRONG evidence.
+
+Validation confirmed preservation of deterministic search behavior
+within the verified corpus and conditions.
+
+No inherited functional regression was detected in the final acceptance
+batteries.
+
+Observed competitive incidents were documented and were not confused
+with failures of the measurement and analysis procedure.
+
+Alpha-003 establishes the methodological infrastructure required for
+future engine modifications to be evaluated through reproducible
+evidence, distinguishing actual changes in behavior, performance, and
+playing strength from execution-dependent variation and statistical
+uncertainty.
+
+PHILOCHESS can now proceed to the subsequent development stages with
+an identified baseline, an established comparison methodology, and
+explicit measurement and validation procedures.
+
+PHILOCHESS 0.3-alpha-003 is therefore considered successfully developed,
+validated, accepted, and closed.
+
+The next planned version is:
+
+PHILOCHESS 0.3-alpha-004 — Zobrist Hashing and Transposition Table Integration
