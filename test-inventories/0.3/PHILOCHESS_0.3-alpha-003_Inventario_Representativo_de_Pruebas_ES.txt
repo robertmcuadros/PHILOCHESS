@@ -1,0 +1,695 @@
+===============================================================================
+PHILOCHESS 0.3-alpha-003
+INVENTARIO REPRESENTATIVO DE PRUEBAS
+REPRODUCIBLE BENCHMARKING, PROFILING, AND STATISTICAL MATCH ANALYSIS
+MUESTRA REPRESENTATIVA — 16 PRUEBAS VERIFICADAS
+===============================================================================
+
+Autor y titular de los derechos de autor: Robert M. Cuadros.
+Copyright © 2026 Robert M. Cuadros. Algunos derechos reservados.
+
+Este documento se distribuye bajo la licencia internacional Creative Commons
+Atribución-NoComercial-SinDerivadas 4.0
+(CC BY-NC-ND 4.0).
+
+Repositorio del proyecto:
+https://github.com/robertmcuadros/PHILOCHESS
+
+Licencia:
+https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es
+
+Fecha de preparación de la muestra: 19 de diciembre de 2026
+Fecha de cierre técnico: 30 de noviembre de 2026
+Estado de la muestra: 16/16 PASS con evidencia FUERTE
+Fuente de adjudicación: Matriz de Auditoría v31 y dictámenes originales.
+
+===============================================================================
+OBJETIVO Y ALCANCE
+===============================================================================
+
+Documento de muestra preparado a partir del inventario completo de 54
+pruebas. La selección cubre las ocho áreas (16/54; 29,63 %). No sustituye
+al inventario completo ni constituye una nueva ejecución. Se conservan los
+identificadores, objetivos, entradas, procedimientos, resultados esperados,
+estados y resultados documentados originales. Las referencias a evidencias
+de cierre se limitan a sus identificadores de auditoría y los archivos
+privados no se adjuntan. Las bases comunes se reproducen de forma selectiva;
+las referencias a casos no incluidos remiten al inventario completo.
+Los apartados del contrato citados en las fichas corresponden al contrato
+original, no a la numeración de este documento.
+
+El inventario completo cerró con 54/54 PASS y evidencia FUERTE. No se
+exige ganar Elo ni demostrar superioridad o equivalencia de fuerza de juego.
+
+Distribución de la muestra (seleccionadas / originales):
+  A. IDENTIDAD, CONFIGURACIÓN Y CORPUS: 2/8
+  B. CONTABILIDAD Y SIGNIFICADO DE LAS MÉTRICAS: 2/8
+  C. PROFUNDIDAD FIJA, REPETICIÓN Y AISLAMIENTO: 2/6
+  D. TIEMPO, INTERRUPCIONES Y FALLOS DE EJECUCIÓN: 2/6
+  E. PROFILING, SOBRECOSTE Y MEMORIA: 2/6
+  F. COMPILACIÓN Y REGRESIÓN HEREDADA: 1/4
+  G. PGN, AGRUPACIÓN Y ANÁLISIS ESTADÍSTICO: 3/12
+  H. EXPORTACIÓN, INTEGRACIÓN Y CIERRE: 2/4
+
+===============================================================================
+1. BASES Y CONVENCIONES
+===============================================================================
+
+Documentos de referencia: corpus PHILOCHESS Benchmark v1 (34 fichas),
+contrato de medición v0.5 y ejecutable histórico Windows de alpha-002.
+Las identidades SHA-256 y la procedencia completa se conservan en el
+inventario privado.
+
+Unidad de inventario: una comprobación con objetivo y criterio propios.
+Una prueba puede contener variantes o ejecutarse sobre las 34 fichas, ambos
+binarios o varias repeticiones. Esas ejecuciones se registran sin multiplicar
+artificialmente el número de pruebas. Los inventarios heredados conservan
+sus IDs y recuentos internos, sin convertirse en nuevos casos de alpha-003.
+
+Identificadores de este inventario: A003-A01 a A003-H04, según cada área.
+Cada ficha indica los apartados del contrato a los que aporta cobertura.
+La comparación usa solo campos disponibles y semánticamente equivalentes.
+Con Diagnostics desactivado no se rellenan métricas con datos de otra pasada.
+
+Estado de origen del diseño: 54 fichas sin adjudicación formal.
+Estado final: 54 PASS con evidencia FUERTE; 0 FAIL, 0 INCOMPLETA,
+0 BLOQUEADA y 0 pendientes.
+
+La clasificación PASS indica que el criterio de la ficha quedó satisfecho con
+evidencia conservada. NO APLICA permanece reservado a campos o variantes no
+existentes y justificados; no se utilizó para omitir ninguna capacidad
+requerida. Las clasificaciones históricas OPEN/BASELINE conservan su
+significado dentro de las regresiones heredadas.
+
+===============================================================================
+2. PREPARACIÓN, CALIBRACIÓN Y EVIDENCIAS
+===============================================================================
+
+Secuencia aplicada:
+1) Se revisaron el diseño, las herramientas, los formatos y los fixtures.
+2) Se implementaron y verificaron el lector, el ejecutor, el reporting y el
+   analizador.
+3) Se ejecutó la calibración y se conservaron sus datos.
+4) Se fijó y versionó CAL v1 antes de la aceptación.
+5) Se ejecutaron las pruebas técnicas, el piloto real y el registro de cierre.
+
+CAL es el manifiesto de calibración. Debe fijar:
+- profundidades por ficha y subconjunto temporal, si lo hay;
+- repeticiones: propuesta inicial de cinco a profundidad fija y tres a tiempo;
+- calentamiento excluido, orden A/B, procesos y pasadas técnica/ordinaria;
+- T_STOP: plazo permitido de respuesta a parada para las cargas elegidas;
+- T_GUARD y T_KILL: protección externa y plazo posterior antes de terminar
+  proceso;
+- T_RELOJ: tolerancia de comprobación externa y resolución efectiva;
+- memoria MEM: métrica, frecuencia, presupuesto y criterio de crecimiento;
+- carga y duración de estabilidad, inicialmente diez minutos y veinte ciclos;
+- presupuesto de sobrecoste admisible y procedimiento de profiling;
+- configuración del piloto, aperturas, adjudicación y agrupación estadística.
+
+Los parámetros quedaron fijados y versionados en CAL v1 antes de la
+aceptación. Los resultados se adjudicaron contra los criterios establecidos,
+sin modificar posteriormente las exigencias del inventario.
+
+Cada ejecución conservó: ID de prueba y variante, ID de ejecución, entradas y
+huellas, configuración, comandos/logs, resultado esperado y obtenido, estado,
+incidencias y vínculo a la evidencia. Los campos técnicos automáticos se
+recogieron sin exigir su transcripción manual. Se separaron tiempo automático
+y atención manual.
+
+===============================================================================
+3. ENTRADAS Y ORÁCULOS DE REFERENCIA
+===============================================================================
+
+BASE:
+  position startpos; MultiPV 1; proceso nuevo; go depth 4.
+  main_nodes 1590; qnodes 15532; total_nodes 17122; score cp 0.
+  PV b1c3 b8c6 g1f3 g8f6; bestmove b1c3; seldepth informado 16.
+  A profundidad 1: main_nodes 0, qnodes 20, total_nodes 20, evaluaciones 21.
+  El tiempo y NPS no tienen valor exacto esperado.
+
+Los oráculos ROOT, CACHE e HIST se conservan en el inventario completo.
+
+STATS-20:
+  Datos artificiales, no partidas que haya que organizar.
+  Motor objetivo como blancas: 4 victorias, 2 tablas, 4 derrotas (10 partidas).
+  Como negras: 4 victorias, 4 tablas, 2 derrotas (10 partidas).
+  Total: 8 victorias, 6 tablas, 6 derrotas; 11 puntos de 20; p=0.55.
+  Se asignaron a diez parejas de colores invertidos, diez grupos de apertura
+  distintos y una misma configuración. Las partidas sintéticas tuvieron IDs
+  únicos y resultados principales coherentes con sus etiquetas.
+
+Las copias inválidas, simuladores UCI y transcripciones artificiales son
+entradas
+del inventario técnico. No se añaden al corpus ajedrecístico original. Se
+conservarán con sus valores esperados antes de ejecutar las pruebas de
+aceptación.
+
+===============================================================================
+4. MÉTODO FIJADO PARA EL CÁLCULO ESTADÍSTICO
+===============================================================================
+
+Método H95-G/1 fijado en CAL v1: intervalo conservador de Hoeffding
+agrupado. Su amplitud con pocas aperturas se informa como una limitación del
+diseño, sin confundirla con un fallo del analizador.
+
+La unidad mínima es la pareja con colores intercambiados. Si varias parejas
+comparten una apertura o familia dependiente, forman un solo grupo. La
+agrupación se fija antes de observar el marcador. El método supone grupos
+independientes, tamaños/pesos fijados por el diseño y una serie completa con
+regla de parada prefijada. No afirma independencia dentro de cada grupo.
+No se certificará un IC si faltan metadatos/diseño o hay menos de dos grupos.
+Si existen dependencias entre aperturas, se agrupan o se limita el alcance.
+
+Fórmulas para grupos completos compatibles:
+  N = número de partidas definitivas incluidas.
+  Para cada grupo g: n_g partidas; x_g = puntos del objetivo / n_g.
+  w_g = n_g / N; p = suma(w_g * x_g) = (victorias + tablas/2) / N.
+  epsilon = raíz_cuadrada( ln(40) * suma(w_g^2) / 2 ).
+  IC = [máximo(0, p-epsilon), mínimo(1, p+epsilon)].
+
+Con diez grupos iguales y p=.55: epsilon=0.4294694083467376.
+Con cuatro grupos iguales y p=.5: el IC recortado es [0,1].
+No se estrecha artificialmente por repetir una misma apertura ni por observar
+todas tablas. La aplicación ponderada anterior deriva de aplicar la cota de
+Hoeffding a contribuciones independientes acotadas en [0,w_g].
+
+Elo local equivalente a la puntuación:
+  ELO(p) = 400 * log10(p / (1-p)), solo para 0 < p < 1.
+  Si el IC está disponible, se transforman sus extremos de manera monótona.
+  Un extremo 0 o 1 se registra sin cota Elo finita. En una muestra vacía
+  no hay estimación; con p=0/1 no se inventa un punto Elo finito.
+  La incertidumbre y el Elo se limitan al rival, diseño y condiciones
+  declarados.
+
+La cota es deliberadamente conservadora; no está optimizada para detectar
+ganancias pequeñas con pocas partidas. El método H95-G/1 y sus oráculos
+quedaron fijados antes de la aceptación. Cualquier método futuro distinto
+requerirá actualizar este apartado y sus pruebas antes de interpretar nuevos
+matches formales.
+
+Fundamento matemático primario: W. Hoeffding, Probability Inequalities for
+Sums of Bounded Random Variables, 1963, teorema 2.
+https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf
+Referencia académica de la fórmula general: Lin Lin y Nathan Wiebe,
+Quantum Algorithms for Scientific Computation, capítulo 8, teorema 8.3.
+https://math.berkeley.edu/~linlin/qasc/live_notes_0407.pdf
+La agrupación por aperturas, los pesos y las políticas de informe son
+decisiones del presente protocolo, no recomendaciones específicas de ajedrez
+de esas fuentes.
+
+===============================================================================
+5. FICHAS DE LAS 16 PRUEBAS REPRESENTATIVAS
+===============================================================================
+
+===============================================================================
+ÁREA A. IDENTIDAD, CONFIGURACIÓN Y CORPUS
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-A03. Importación íntegra de las 34 fichas
+Prueba 1 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 1, 5.
+Objetivo: Importación íntegra de las 34 fichas.
+Preparación/entrada: Corpus recibido, PHI-CAND-001 a PHI-CAND-034.
+Procedimiento: Convertir las fichas al formato ejecutable y comparar cada ID,
+  FEN, procedencia, jugada histórica, referencia, alternativas, etiquetas,
+  notas e historial con el original.
+Resultado esperado: 34 IDs únicos y consecutivos; diez fichas con quince
+  alternativas; historiales en 004 y 005. Se preserva el contenido
+  ajedrecístico y la condición provisional. El TXT original no se altera.
+Evidencia: Corpus convertido, informe de correspondencia y huella del TXT
+  antes/después.
+Aplicación: Lector de corpus.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-28.
+Resultado documentado: PASS 24/11/2026: 34 fichas cotejadas, 15 alternativas en
+  10 fichas, dos historiales y categoría C conservados.
+
+-------------------------------------------------------------------------------
+A003-A05. Validación de FEN y rechazo sin posición residual
+Prueba 2 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 5.
+Objetivo: Validación de FEN y rechazo sin posición residual.
+Preparación/entrada: FEN con filas mal formadas, contador inválido, sin reyes o
+  reyes inconsistentes; secuencia de prueba posición válida -> position
+  inválida.
+Procedimiento: Validar antes de ejecutar. Con un motor o simulador que rechace
+  position y conserve la raíz anterior, comprobar que el ejecutor aborta la
+  muestra.
+Resultado esperado: La validación no se limita al parser heredado. Tras un
+  rechazo no se inicia ni registra como válida una búsqueda sobre la raíz
+  anterior; readyok no se toma como prueba de aceptación de la FEN.
+Evidencia: FEN negativas, errores, órdenes enviadas y estado de muestra.
+Aplicación: Lector y ejecutor.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-28.
+Resultado documentado: PASS 24/11/2026: seis FEN negativas rechazadas; búsqueda
+  válida seguida de position rechazada, un solo go y estado FAIL del caso
+  rechazado.
+
+===============================================================================
+ÁREA B. CONTABILIDAD Y SIGNIFICADO DE LAS MÉTRICAS
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-B01. Oráculo de nodos a profundidad 4
+Prueba 3 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 6.
+Objetivo: Oráculo de nodos a profundidad 4.
+Preparación/entrada: BASE: startpos, profundidad 4, MultiPV 1, proceso nuevo.
+Procedimiento: Ejecutar referencia y candidato con datos técnicos disponibles;
+  verificar cada contador y resultado contra BASE.
+Resultado esperado: main_nodes 1590; qnodes 15532; total 17122; score cp 0; PV
+  b1c3 b8c6 g1f3 g8f6; bestmove b1c3. Tiempo y NPS no son campos de igualdad.
+Evidencia: Líneas UCI y registro de métricas por versión.
+Aplicación: Release y Debug; ambas versiones.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-13; EV-36.
+Resultado documentado: Oráculo d4 idéntico en BASE/Release/Debug:
+  1590+15532=17122; cp 0; PV b1c3 b8c6 g1f3 g8f6.
+
+-------------------------------------------------------------------------------
+A003-B03. Instantánea confirmada y trabajo consumido
+Prueba 4 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 6, 7.
+Objetivo: Instantánea confirmada y trabajo consumido.
+Preparación/entrada: Búsqueda interrumpida durante una iteración posterior a
+  una ya completada; transcripción controlada y búsqueda real con
+  sincronización de prueba.
+Procedimiento: Guardar la última iteración confirmada y el cierre final;
+  verificar por separado nodos, tiempo, PV y causa de interrupción.
+Resultado esperado: Bestmove/score/PV proceden de la iteración confirmada. El
+  trabajo final puede ser mayor; las diferencias se identifican como trabajo
+  sin confirmar. Datos no expuestos por alpha-002 quedan NO DISPONIBLE, sin
+  copiarlos desde otra pasada.
+Evidencia: Instantáneas, evento de parada y registros de cierre.
+Aplicación: Candidato y lector de telemetría; referencia en campos disponibles.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-36; EV-37.
+Resultado documentado: PASS 28/11/2026: depth 1 confirmado, depth 2 descartado;
+  nodos confirmados 20, consumidos 31/30/21; exportación y fixture conformes.
+
+===============================================================================
+ÁREA C. PROFUNDIDAD FIJA, REPETICIÓN Y AISLAMIENTO
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-C01. Comparación alpha-002/alpha-003 en las 34 candidatas
+Prueba 5 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 3, 7, 12.
+Objetivo: Comparación alpha-002/alpha-003 en las 34 candidatas.
+Preparación/entrada: Corpus completo, límites por posición fijados en CAL y
+  proceso nuevo por posición/repetición.
+Procedimiento: Ejecutar ambas versiones con la misma raíz, historia, límite y
+  opciones; cotejar bestmove, score, PV, nodos y contadores comparables.
+Resultado esperado: Cada una de las 34 tiene registro en ambas versiones. El
+  comportamiento determinista se conserva salvo corrección explícita aceptada.
+  No se exige coincidir con referencias provisionales. Una interrupción impide
+  clasificar la comparación como completa.
+Evidencia: Matriz de 34 filas por pasada, logs y discrepancias explicadas.
+Aplicación: Principalmente Release; contraste Debug según C06.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-13.
+Resultado documentado: PASS por ficha: 34/34 candidatas, 170/170 parejas MATCH
+  sin campos indisponibles ni fallos; comparación de bestmove, depth, score,
+  PV, nodes y seldepth. 408 logs UCI. 24 búsquedas con historia.
+
+-------------------------------------------------------------------------------
+A003-C02. Repeticiones, calentamiento y orden A/B
+Prueba 6 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 7, 9.
+Objetivo: Repeticiones, calentamiento y orden A/B.
+Preparación/entrada: Posiciones/subconjunto y profundidades CAL; propuesta
+  inicial: un calentamiento excluido y cinco repeticiones medidas por versión.
+Procedimiento: Usar procesos nuevos; alternar el orden A/B según plan
+  conservado. Excluir el calentamiento de resúmenes y comprobar el número real
+  de muestras.
+Resultado esperado: Igualdad determinista de resultados; tiempos variables
+  descritos mediante mediana, mínimo, máximo y n. Calentamiento en proceso
+  independiente no precarga la caché del proceso medido. Las repeticiones no se
+  contabilizan como nuevas pruebas.
+Evidencia: Orden, procesos, etiquetas de calentamiento y muestras incluidas.
+Aplicación: Ejecutor; ambas versiones.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-13.
+Resultado documentado: PASS por ficha: 34 casos × 2 versiones × 5 medidas; 68
+  calentamientos excluidos; 408 logs con uci/quit. Código de ejecución abre un
+  proceso por muestra; el PID del SO puede reutilizarse. Estadísticos por caso
+  en hoja C01-C02 detalle.
+
+===============================================================================
+ÁREA D. TIEMPO, INTERRUPCIONES Y FALLOS DE EJECUCIÓN
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-D05. Incidentes de proceso y protocolo
+Prueba 7 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 6, 7, 14.
+Objetivo: Incidentes de proceso y protocolo.
+Preparación/entrada: Simuladores: salida inesperada, excepción con bestmove
+  0000 en raíz no terminal, bestmove ilegal/duplicado y protocolo truncado.
+Procedimiento: Ejecutar cada incidente y comparar la explicación y el estado
+  exportado con el defecto inyectado.
+Resultado esperado: No hay éxito silencioso. Se distingue defecto del motor,
+  herramienta, entrada o interrupción externa. No se conserva un bestmove ajeno
+  a la raíz ni se borra el incidente del resumen.
+Evidencia: Fixtures, logs parciales, estado de salida y diagnóstico.
+Aplicación: Ejecutor y lector.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-23; EV-25.
+Resultado documentado: PASS: seis defectos UCI simulados dan FAIL con
+  diagnóstico; exit termina código 2 tras cierre, 0000 no terminal e
+  ilegal/duplicado/truncado no se convierten en éxito. El ejecutor exporta
+  worker/input/tool como FAIL y external_interruption como INCOMPLETA en
+  muestras y resumen; manifiesto externo INTERRUPTED.
+
+-------------------------------------------------------------------------------
+A003-D06. Ventanas de medición externa e interna
+Prueba 8 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 4, 6.
+Objetivo: Ventanas de medición externa e interna.
+Preparación/entrada: Reloj monótono del ejecutor; simulador con retraso antes
+  de info y retraso entre última info y bestmove.
+Procedimiento: Medir desde el envío de go hasta recibir bestmove, separando
+  arranque/negociación y, si se mide, carga de posición; cotejar con marcas de
+  un reloj de prueba.
+Resultado esperado: La duración externa incluye el tramo final y la
+  comunicación; no se sustituye por el tiempo de la última info. No se suman
+  arranque o calentamiento sin declararlo. En reloj simulado el valor esperado
+  es exacto; en equipo real se aplica T_RELOJ.
+Evidencia: Línea temporal, unidades, resolución y comparación con el reloj de
+  prueba.
+Aplicación: Ejecutor; reloj controlado y comprobación real.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-22; EV-23.
+Resultado documentado: PASS: go→info 0,1202465 s, info→bestmove 0,2809028 s y
+  externo 0,4011501 s. Go→bestmove del log 0,4011493 s: diferencia 0,0000008 s
+  ≤ T_RELOJ 0,25 s. Reloj inyectado 1,000→1,400 s devuelve exactamente 0,4 s;
+  info interna 10 ms permanece distinta.
+
+===============================================================================
+ÁREA E. PROFILING, SOBRECOSTE Y MEMORIA
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-E03. Invariancia y sobrecoste de observación
+Prueba 9 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 3, 8.
+Objetivo: Invariancia y sobrecoste de observación.
+Preparación/entrada: Carga fija CAL; configuraciones ordinary, Diagnostics y
+  profiling, ejecutadas por separado.
+Procedimiento: Repetir con iguales entradas y comparar decisiones/nodos a
+  profundidad fija; medir sobrecoste frente a la pasada ordinaria.
+Resultado esperado: La observación no cambia deliberadamente búsqueda u orden.
+  La igualdad funcional se conserva; cada sobrecoste se registra y se contrasta
+  con el presupuesto CAL. Los tiempos de profiling no se usan como velocidad
+  ordinaria.
+Evidencia: Resultados por modo, repetición y cálculo del sobrecoste.
+Aplicación: Release del candidato; Debug para diagnóstico si surge
+  discrepancia.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-48; EV-40/41; EV-44/45.
+Resultado documentado: PASS 29/11/2026: 36/36 firmas iguales; Diagnostics
+  +5,2366 % y +4,6996 % (25 %); WPR +0,7686 % (35 %). 30 medidas y 6
+  calentamientos.
+
+-------------------------------------------------------------------------------
+A003-E05. Ensayo continuo de estabilidad
+Prueba 10 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 8.
+Objetivo: Ensayo continuo de estabilidad.
+Preparación/entrada: Una carga real CAL y presupuesto MEM; duración inicial
+  propuesta de diez minutos, sin ampliar las 34 candidatas.
+Procedimiento: Mantener el proceso activo durante la duración fijada, observar
+  CPU/memoria/respuesta y solicitar cierre controlado.
+Resultado esperado: El ensayo completa su duración sin bloqueo, fallo ni
+  crecimiento no explicado fuera de MEM. Si el coste elegido no mantiene
+  cálculo suficiente, se ajusta antes de fijar el protocolo, no tras un fallo
+  para aprobarlo. Una resolución instantánea de raíz no acredita cálculo
+  prolongado.
+Evidencia: Log continuo, muestras de memoria, intervalos de actividad y cierre.
+Aplicación: Release del candidato; duración fijada en CAL.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-14/EV-43; EV-49.
+Resultado documentado: PASS 29/11/2026: 600,0001641 s; 6.000/6.000 muestras
+  válidas; CPU directa 591,90625 s, 98,6675 % de un núcleo y actividad 600/600
+  s; máximo intervalo sin progreso 0,1018301 s. Pico private_bytes 1.851.392 B
+  < 16 MiB. Un bestmove, stop 0,2086 ms, salida 0 y SHA del ejecutable intacto.
+
+===============================================================================
+ÁREA F. COMPILACIÓN Y REGRESIÓN HEREDADA
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-F01. Batería integrada heredada
+Prueba 11 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 3, 13, 14.
+Objetivo: Batería integrada heredada.
+Preparación/entrada: Ejecutables del candidato Release y Debug; drawruletest y
+  oráculos históricos.
+Procedimiento: Ejecutar la batería integrada y conservar el resultado completo
+  y sus resúmenes internos. Verificar los comandos complementarios necesarios
+  si cambia una ruta crítica.
+Resultado esperado: drawruletest: 64/64 y estructura PASS en ambos. Se
+  mantienen las clasificaciones históricas, incluido el inventario general PASS
+  45 / FAIL 0 / OPEN 9 / BASELINE 10. Perft hasta d4 queda cubierto con 24/24,
+  sin contarlo como otro caso nuevo del inventario.
+Evidencia: Logs de ambos binarios, resultados de cada bloque y dependencias de
+  regresión.
+Aplicación: Release y Debug del candidato.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-40–EV-42.
+Resultado documentado: PASS 28/11/2026: Release 64/64; Debug 64/64 DRI PASS,
+  ocho bloques 8/8, estructura e inventario integrado PASS. La ejecución final
+  Debug duró 1.420,099 s y conservó el SHA del ejecutable.
+
+===============================================================================
+ÁREA G. PGN, AGRUPACIÓN Y ANÁLISIS ESTADÍSTICO
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-G01. Recuento y puntuación con resultados conocidos
+Prueba 12 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 10, 11.
+Objetivo: Recuento y puntuación con resultados conocidos.
+Preparación/entrada: STATS-20: veinte partidas artificiales definitivas,
+  desglosadas por color, del apartado 3.
+Procedimiento: Importar PGN y calcular previstas/realizadas/definitivas, W/D/L,
+  puntos y porcentaje para el motor objetivo.
+Resultado esperado: 8 victorias, 6 tablas, 6 derrotas; 11/20 puntos = 55 %.
+  Blancas: 4/2/4, 5/10 = 50 %. Negras: 4/4/2, 6/10 = 60 %. No se interpretan
+  las anotaciones de evaluación como resultados.
+Evidencia: PGN controlado y recuentos por partida, color y total.
+Aplicación: Analizador; sin organizar partidas nuevas.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-17; EV-20.
+Resultado documentado: PASS por ficha: 20 previstas/importadas/definitivas; W8
+  D6 L6, 11/20=55 %. Blancas W4 D2 L4, 5/10=50 %. Negras W4 D4 L2, 6/10=60 %.
+  La anotación [%eval] con falso resultado no altera el recuento.
+
+-------------------------------------------------------------------------------
+A003-G06. Parejas, aperturas repetidas y parejas incompletas
+Prueba 13 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 10, 11.
+Objetivo: Parejas, aperturas repetidas y parejas incompletas.
+Preparación/entrada: Manifiesto con PairId, OpeningGroupId, colores invertidos
+  y pesos previstos; variantes con pareja incompleta, mismo color o apertura
+  repetida.
+Procedimiento: Validar cada pareja y agrupar todas las repeticiones de una
+  apertura dependiente. Contrastar manifiesto y PGN antes de calcular
+  incertidumbre.
+Resultado esperado: No se infiere independencia por cada partida ni por un ECO
+  común. Una pareja defectuosa queda identificada. Las aperturas repetidas
+  forman un grupo; si falta información de agrupación/diseño se limita el
+  informe a descripción, sin IC certificado.
+Evidencia: Manifiesto, asignación de partidas a parejas/grupos y alertas.
+Aplicación: Preparación y analizador.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-20.
+Resultado documentado: PASS por ficha: diez grupos y pesos .1 con diseño
+  correcto; las cuatro variantes defectuosas emiten design_issues concretos,
+  anulan IC y niegan diseño completo. Sin diseño no hay inferencia.
+
+-------------------------------------------------------------------------------
+A003-G07. Intervalo de confianza con oráculo numérico
+Prueba 14 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 11.
+Objetivo: Intervalo de confianza con oráculo numérico.
+Preparación/entrada: Propuesta estadística H95-G del apartado 4: STATS-20 con
+  diez grupos de dos partidas y p=0.55.
+Procedimiento: Calcular el intervalo agrupado por la fórmula documentada y
+  contrastar con el cálculo independiente del apartado 4.
+Resultado esperado: Con la propuesta H95-G: semianchura 0.4294694083467376;
+  intervalo [0.1205305916532624, 0.9794694083467377], tolerancia absoluta 1e-9.
+  Se etiqueta como conservador y condicionado al diseño. Si se sustituye el
+  método antes de fijar el protocolo, se versionan fórmula y oráculo antes de
+  ejecutar aceptación.
+Evidencia: Método/versionado, parámetros, cálculo independiente y comparación
+  numérica.
+Aplicación: Analizador; sujeto a elección explícita del método antes de
+  aceptación.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-17; EV-20.
+Resultado documentado: PASS por ficha: 10 grupos de dos juegos, p=.55,
+  semianchura 0,4294694083467376; IC [0,1205305916532624, 0,9794694083467377].
+  Cálculo independiente y analizador difieren menos de 1e-9; etiqueta
+  conservadora y diseño validado.
+
+===============================================================================
+ÁREA H. EXPORTACIÓN, INTEGRACIÓN Y CIERRE
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-H03. Ejecución completa y reproducción del procedimiento
+Prueba 15 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 1, 4, 12, 14.
+Objetivo: Ejecución completa y reproducción del procedimiento.
+Preparación/entrada: Paquete de fuentes/herramientas, corpus, manifiesto CAL y
+  binarios identificados; entorno Windows declarado.
+Procedimiento: Realizar de inicio a fin la pasada técnica y la ordinaria,
+  comparando versiones; repetir desde las entradas conservadas sin editar
+  resultados a mano.
+Resultado esperado: Se obtienen resultados por las 34 fichas, resumen,
+  incidencias, configuración y logs. Los campos deterministas se reproducen
+  bajo igual estado; los tiempos se describen como variables. Fallos parciales
+  quedan visibles y la decisión de cierre se apoya en las evidencias de A-G.
+Evidencia: Paquete de ejecución, manifiestos, matrices, resúmenes y registro de
+  reproducción.
+Aplicación: Integración; automatización principal.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-52; EV-13–EV-16; EV-51.
+Resultado documentado: PASS 29/11/2026: 816/816 búsquedas, 340/340 parejas
+  entre versiones sumando pasadas, 408/408 firmas entre pasadas e
+  histórica/ordinaria; 68/68 grupos reproducibles por pasada. 816 logs; 12/12
+  NPS por estrato recalculados.
+
+-------------------------------------------------------------------------------
+A003-H04. Piloto real de matches y registro de cierre
+Prueba 16 de 16
+-------------------------------------------------------------------------------
+
+Contrato: apartados 10, 12, 14.
+Objetivo: Piloto real de matches y registro de cierre.
+Preparación/entrada: alpha-003 contra alpha-002, cuatro aperturas
+  fijadas antes y colores intercambiados, ocho partidas totales en Myracle a
+  900+10.
+Procedimiento: Fijar
+  binarios/GUI/aperturas/adjudicación/ponder/libro/tablebases, jugar después de
+  superar pruebas técnicas, guardar PGN y procesarlos con el analizador.
+Resultado esperado: El procedimiento real registra y lee la serie, sus ocho
+  partidas previstas, resultados e incidentes. No se exige ganar ni demostrar
+  fuerza/equivalencia. Una partida pendiente o fallo se investiga y queda
+  documentado antes de cerrar. Se conserva la matriz de 54 pruebas con
+  resultados reales y limitaciones.
+Evidencia: Configuración de Myracle, PGN, logs disponibles, informe y decisión
+  de cierre.
+Aplicación: Piloto guiado; ejecución de partidas automatizada.
+Estado final: PASS.
+Clasificación de evidencia: FUERTE.
+Evidencia de cierre: EV-53.
+Resultado documentado: PASS 30/11/2026: Piloto 8/8 a 900+10, alpha-003 5–3;
+  Preflight v2 8/8 a 120+1, alpha-002 6–2. PGN 16/16 legales y coherentes; FEN
+  8/8 exactas entre series; negociación y trazabilidad UCI completas; dos
+  pérdidas por tiempo documentadas.
+
+===============================================================================
+6. MATRIZ DE COBERTURA DE LA MUESTRA
+===============================================================================
+
+A003-A03  PASS  Importación íntegra de las 34 fichas
+A003-A05  PASS  Validación de FEN y rechazo sin posición residual
+A003-B01  PASS  Oráculo de nodos a profundidad 4
+A003-B03  PASS  Instantánea confirmada y trabajo consumido
+A003-C01  PASS  Comparación alpha-002/alpha-003 en las 34 candidatas
+A003-C02  PASS  Repeticiones, calentamiento y orden A/B
+A003-D05  PASS  Incidentes de proceso y protocolo
+A003-D06  PASS  Ventanas de medición externa e interna
+A003-E03  PASS  Invariancia y sobrecoste de observación
+A003-E05  PASS  Ensayo continuo de estabilidad
+A003-F01  PASS  Batería integrada heredada
+A003-G01  PASS  Recuento y puntuación con resultados conocidos
+A003-G06  PASS  Parejas, aperturas repetidas y parejas incompletas
+A003-G07  PASS  Intervalo de confianza con oráculo numérico
+A003-H03  PASS  Ejecución completa y reproducción del procedimiento
+A003-H04  PASS  Piloto real de matches y registro de cierre
+
+===============================================================================
+7. RESUMEN CUANTITATIVO Y CONCLUSIONES
+===============================================================================
+
+  A. 2/2 PASS
+  B. 2/2 PASS
+  C. 2/2 PASS
+  D. 2/2 PASS
+  E. 2/2 PASS
+  F. 1/1 PASS
+  G. 3/3 PASS
+  H. 2/2 PASS
+
+TOTAL MUESTRA: 16/16 PASS (100 %), evidencia FUERTE.
+TOTAL INVENTARIO COMPLETO: 54/54 PASS (100 %), evidencia FUERTE.
+
+1. A03 y A05 verifican la integridad del corpus y el rechazo de entradas
+   inválidas sin reutilizar indebidamente una raíz anterior.
+2. B01 y B03 separan la contabilidad determinista del trabajo no confirmado.
+3. C01 y C02 acreditan comparación repetida bajo condiciones controladas.
+4. D05 y D06 verifican el tratamiento de fallos y las ventanas temporales.
+5. E03 y E05 documentan el sobrecoste y la estabilidad de la ejecución.
+6. F01 acredita la conservación de la regresión integrada heredada.
+7. G01, G06 y G07 cubren puntuación, agrupación y cálculo de incertidumbre.
+8. H03 y H04 documentan la reproducción integral y el piloto competitivo.
+
+El piloto oficial a 15+10 terminó 5–3 a favor de alpha-003. El Preflight v2
+a 2+1 terminó 6–2 a favor de alpha-002, con dos derrotas por tiempo de
+alpha-003. Los ritmos no se combinan para inferir fuerza de juego. El
+piloto acredita ejecución y trazabilidad, no superioridad ni equivalencia
+estadística. La evidencia completa permanece en el repositorio privado.
+
+===============================================================================
+FIN DEL INVENTARIO REPRESENTATIVO — 16 PRUEBAS VERIFICADAS
+===============================================================================

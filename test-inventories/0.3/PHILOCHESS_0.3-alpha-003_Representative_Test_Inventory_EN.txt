@@ -1,0 +1,681 @@
+===============================================================================
+PHILOCHESS 0.3-alpha-003
+REPRESENTATIVE TEST INVENTORY
+REPRODUCIBLE BENCHMARKING, PROFILING, AND STATISTICAL MATCH ANALYSIS
+REPRESENTATIVE SAMPLE — 16 VERIFIED TESTS
+===============================================================================
+
+Author and copyright holder: Robert M. Cuadros.
+Copyright © 2026 Robert M. Cuadros. Some rights reserved.
+
+This document is distributed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International license
+(CC BY-NC-ND 4.0).
+
+Project repository:
+https://github.com/robertmcuadros/PHILOCHESS
+
+License:
+https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+Sample preparation date: December 19, 2026
+Technical closure date: November 30, 2026
+Sample status: 16/16 PASS with STRONG evidence
+Adjudication source: Audit Matrix v31 and original determinations.
+
+===============================================================================
+OBJECTIVE AND SCOPE
+===============================================================================
+
+Sample document prepared from the complete inventory of 54 tests. The
+selection covers all eight areas (16/54; 29.63%). It does not replace the
+complete inventory or constitute a new execution. Original identifiers,
+objectives, inputs, procedures, expected results, statuses, and documented
+results are retained. Closure evidence references are limited to audit IDs;
+private files are not attached. Shared foundations are reproduced selectively;
+references to omitted cases refer to the complete inventory. Contract section
+references in the records refer to the original contract, not to the numbering
+of this document.
+
+The complete inventory closed with 54/54 PASS and STRONG evidence. Elo
+gains or proof of playing-strength superiority or equivalence are not required.
+
+Sample distribution (selected / original):
+  A. IDENTITY, CONFIGURATION, AND CORPUS: 2/8
+  B. METRIC ACCOUNTING AND MEANING: 2/8
+  C. FIXED DEPTH, REPETITION, AND ISOLATION: 2/6
+  D. TIME, INTERRUPTIONS, AND EXECUTION FAILURES: 2/6
+  E. PROFILING, OVERHEAD, AND MEMORY: 2/6
+  F. BUILD AND INHERITED REGRESSION: 1/4
+  G. PGN, GROUPING, AND STATISTICAL ANALYSIS: 3/12
+  H. EXPORT, INTEGRATION, AND CLOSURE: 2/4
+
+===============================================================================
+1. FOUNDATIONS AND CONVENTIONS
+===============================================================================
+
+Reference documents: PHILOCHESS Benchmark v1 corpus (34 records),
+measurement contract v0.5, and historical alpha-002 Windows executable.
+SHA-256 identities and full provenance are retained in the private inventory.
+
+Inventory unit: one verification with its own objective and criterion. A test
+may contain variants or run across the 34 records, both binaries, or several
+repetitions. Those executions are recorded without artificially multiplying
+the number of tests. Inherited inventories retain their IDs and internal
+counts without becoming new alpha-003 cases.
+
+Identifiers in this inventory: A003-A01 through A003-H04, according to each
+area. Each record identifies the contract sections to which it contributes
+coverage. The comparison uses only available and semantically equivalent
+fields. With Diagnostics disabled, metrics are not populated with data from
+another run.
+
+Design origin status: 54 records without formal adjudication.
+Final status: 54 PASS with STRONG evidence; 0 FAIL, 0 INCOMPLETE, 0 BLOCKED,
+and 0 pending.
+
+The PASS classification indicates that the record's criterion was satisfied
+with retained evidence. NOT APPLICABLE remains reserved for fields or variants
+that do not exist and are justified; it was not used to omit any required
+capability. The historical OPEN/BASELINE classifications retain their meaning
+within the inherited regressions.
+
+===============================================================================
+2. PREPARATION, CALIBRATION, AND EVIDENCE
+===============================================================================
+
+Sequence applied:
+1) The design, tools, formats, and fixtures were reviewed.
+2) The reader, runner, reporting, and analyzer were implemented and verified.
+3) Calibration was run and its data were retained.
+4) CAL v1 was fixed and versioned before acceptance.
+5) The technical tests, real pilot, and closure record were executed.
+
+CAL is the calibration manifest. It must establish:
+- depths per record and time-controlled subset, if any;
+- repetitions: initial proposal of five at fixed depth and three at fixed time;
+- excluded warm-up, A/B order, processes, and technical/ordinary runs;
+- T_STOP: permitted stop-response time for the selected workloads;
+- T_GUARD and T_KILL: external safeguard and subsequent deadline before
+  terminating the process;
+- T_RELOJ: external clock-verification tolerance and effective resolution;
+- MEM memory: metric, frequency, budget, and growth criterion;
+- stability workload and duration, initially ten minutes and twenty cycles;
+- permitted overhead budget and profiling procedure;
+- pilot configuration, openings, adjudication, and statistical grouping.
+
+The parameters were fixed and versioned in CAL v1 before acceptance. Results
+were adjudicated against the established criteria without subsequently
+changing the inventory requirements.
+
+Each execution retained: test ID and variant, execution ID, inputs and
+fingerprints, configuration, commands/logs, expected and obtained result,
+status, incidents, and evidence link. Automatic technical fields were
+collected without requiring manual transcription. Automated time and manual
+attention were kept separate.
+
+===============================================================================
+3. REFERENCE INPUTS AND ORACLES
+===============================================================================
+
+BASE:
+  position startpos; MultiPV 1; new process; go depth 4.
+  main_nodes 1590; qnodes 15532; total_nodes 17122; score cp 0.
+  PV b1c3 b8c6 g1f3 g8f6; bestmove b1c3; reported seldepth 16.
+  At depth 1: main_nodes 0, qnodes 20, total_nodes 20, evaluations 21.
+  Time and NPS have no exact expected value.
+
+The ROOT, CACHE, and HIST oracles are retained in the complete inventory.
+
+STATS-20:
+  Artificial data, not games that must be organized.
+  Target engine as White: 4 wins, 2 draws, 4 losses (10 games).
+  As Black: 4 wins, 4 draws, 2 losses (10 games).
+  Total: 8 wins, 6 draws, 6 losses; 11 points out of 20; p=0.55.
+  They were assigned to ten reversed-color pairs, ten distinct opening groups,
+  and the same configuration. The synthetic games had unique IDs and main
+  results consistent with their labels.
+
+Invalid copies, UCI simulators, and artificial transcripts are inputs to the
+technical inventory. They are not added to the original chess corpus. They
+will be retained with their expected values before the acceptance tests are
+run.
+
+===============================================================================
+4. FIXED METHOD FOR STATISTICAL CALCULATION
+===============================================================================
+
+H95-G/1 method fixed in CAL v1: conservative grouped Hoeffding interval. Its
+width with few openings is reported as a design limitation and is not confused
+with an analyzer failure.
+
+The minimum unit is the reversed-color pair. If several pairs share an opening
+or dependent family, they form a single group. Grouping is fixed before the
+score is observed. The method assumes independent groups, sizes/weights fixed
+by design, and a complete series with a predetermined stopping rule. It does
+not claim independence within each group. A CI will not be certified if
+metadata/design are missing or there are fewer than two groups. If dependencies
+exist among openings, they are grouped or the scope is limited.
+
+Formulas for compatible complete groups:
+  N = number of included definitive games.
+  For each group g: n_g games; x_g = target points / n_g.
+  w_g = n_g / N; p = sum(w_g * x_g) = (wins + draws/2) / N.
+  epsilon = square_root( ln(40) * sum(w_g^2) / 2 ).
+  CI = [maximum(0, p-epsilon), minimum(1, p+epsilon)].
+
+With ten equal groups and p=.55: epsilon=0.4294694083467376.
+With four equal groups and p=.5: the clipped CI is [0,1].
+It is not artificially narrowed by repeating the same opening or observing all
+draws. The weighted application above follows from applying the Hoeffding bound
+to independent contributions bounded in [0,w_g].
+
+Local Elo equivalent to the score:
+  ELO(p) = 400 * log10(p / (1-p)), only for 0 < p < 1.
+  If the CI is available, its endpoints are transformed monotonically.
+  An endpoint of 0 or 1 is recorded without a finite Elo bound. For an empty
+  sample there is no estimate; with p=0/1, no finite Elo point is invented.
+  Uncertainty and Elo are limited to the declared opponent, design, and
+  conditions.
+
+The bound is deliberately conservative; it is not optimized to detect small
+gains with few games. The H95-G/1 method and its oracles were fixed before
+acceptance. Any different future method will require updating this section and
+its tests before interpreting new formal matches.
+
+Primary mathematical basis: W. Hoeffding, Probability Inequalities for Sums of
+Bounded Random Variables, 1963, Theorem 2.
+https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf
+Academic reference for the general formula: Lin Lin and Nathan Wiebe,
+Quantum Algorithms for Scientific Computation, Chapter 8, Theorem 8.3.
+https://math.berkeley.edu/~linlin/qasc/live_notes_0407.pdf
+Opening grouping, weights, and reporting policies are decisions of this
+protocol, not chess-specific recommendations from those sources.
+
+===============================================================================
+5. RECORDS FOR THE 16 REPRESENTATIVE TESTS
+===============================================================================
+
+===============================================================================
+AREA A. IDENTITY, CONFIGURATION, AND CORPUS
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-A03. Complete import of the 34 records
+Test 1 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 1, 5.
+Objective: Complete import of the 34 records.
+Preparation/input: Received corpus, PHI-CAND-001 through PHI-CAND-034.
+Procedure: Convert the records to executable format and compare each ID, FEN,
+  provenance, historical move, reference, alternatives, tags, notes, and
+  history with the original.
+Expected result: 34 unique consecutive IDs; ten records with fifteen
+  alternatives; histories in 004 and 005. Chess content and provisional status
+  are preserved. The original TXT is not altered.
+Evidence: Converted corpus, correspondence report, and TXT fingerprint before
+  and after.
+Application: Corpus reader.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-28.
+Documented result: PASS 11/24/2026: 34 records compared, 15 alternatives in 10
+  records, two histories, and category C preserved.
+
+-------------------------------------------------------------------------------
+A003-A05. FEN validation and rejection without a residual position
+Test 2 of 16
+-------------------------------------------------------------------------------
+
+Contract: Section 5.
+Objective: FEN validation and rejection without a residual position.
+Preparation/input: FENs with malformed ranks, invalid counter, missing kings,
+  or inconsistent kings; test sequence valid position -> invalid position.
+Procedure: Validate before execution. With an engine or simulator that rejects
+  position and retains the previous root, verify that the runner aborts the
+  sample.
+Expected result: Validation is not limited to the inherited parser. After a
+  rejection, no search on the previous root is started or recorded as valid;
+  readyok is not treated as proof that the FEN was accepted.
+Evidence: Negative FENs, errors, commands sent, and sample status.
+Application: Reader and runner.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-28.
+Documented result: PASS 11/24/2026: six negative FENs rejected; valid search
+  followed by rejected position, only one go, and FAIL status for the rejected
+  case.
+
+===============================================================================
+AREA B. METRIC ACCOUNTING AND MEANING
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-B01. Depth-4 node oracle
+Test 3 of 16
+-------------------------------------------------------------------------------
+
+Contract: Section 6.
+Objective: Depth-4 node oracle.
+Preparation/input: BASE: startpos, depth 4, MultiPV 1, new process.
+Procedure: Run reference and candidate with available technical data; verify
+  each counter and result against BASE.
+Expected result: main_nodes 1590; qnodes 15532; total 17122; score cp 0; PV
+  b1c3 b8c6 g1f3 g8f6; bestmove b1c3. Time and NPS are not equality fields.
+Evidence: UCI lines and metric record by version.
+Application: Release and Debug; both versions.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-13; EV-36.
+Documented result: Identical d4 oracle in BASE/Release/Debug:
+  1590+15532=17122; cp 0; PV b1c3 b8c6 g1f3 g8f6.
+
+-------------------------------------------------------------------------------
+A003-B03. Confirmed snapshot and consumed work
+Test 4 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 6, 7.
+Objective: Confirmed snapshot and consumed work.
+Preparation/input: Search interrupted during an iteration after one had
+  already completed; controlled transcript and real search with test
+  synchronization.
+Procedure: Save the last confirmed iteration and final closure; separately
+  verify nodes, time, PV, and interruption cause.
+Expected result: Bestmove/score/PV come from the confirmed iteration. Final
+  work may be greater; differences are identified as unconfirmed work. Data
+  not exposed by alpha-002 remain NOT AVAILABLE and are not copied from
+  another run.
+Evidence: Snapshots, stop event, and closure records.
+Application: Candidate and telemetry reader; reference in available fields.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-36; EV-37.
+Documented result: PASS 11/28/2026: depth 1 confirmed, depth 2 discarded;
+  confirmed nodes 20, consumed nodes 31/30/21; export and fixture conformant.
+
+===============================================================================
+AREA C. FIXED DEPTH, REPETITION, AND ISOLATION
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-C01. alpha-002/alpha-003 comparison on the 34 candidates
+Test 5 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 3, 7, 12.
+Objective: alpha-002/alpha-003 comparison on the 34 candidates.
+Preparation/input: Complete corpus, per-position limits fixed in CAL, and a
+  new process per position/repetition.
+Procedure: Run both versions with the same root, history, limit, and options;
+  compare bestmove, score, PV, nodes, and comparable counters.
+Expected result: Each of the 34 has a record for both versions. Deterministic
+  behavior is preserved unless an explicit correction is accepted. Matching
+  provisional references is not required. An interruption prevents the
+  comparison from being classified as complete.
+Evidence: Matrix of 34 rows per run, logs, and explained discrepancies.
+Application: Primarily Release; Debug comparison according to C06.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-13.
+Documented result: PASS by record: 34/34 candidates, 170/170 pairs MATCH with
+  no unavailable fields or failures; bestmove, depth, score, PV, nodes, and
+  seldepth comparison. 408 UCI logs. 24 searches with history.
+
+-------------------------------------------------------------------------------
+A003-C02. Repetitions, warm-up, and A/B order
+Test 6 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 7, 9.
+Objective: Repetitions, warm-up, and A/B order.
+Preparation/input: CAL positions/subset and depths; initial proposal: one
+  excluded warm-up and five measured repetitions per version.
+Procedure: Use new processes; alternate A/B order according to the retained
+  plan. Exclude warm-up from summaries and verify the actual sample count.
+Expected result: Deterministic result equality; variable times described by
+  median, minimum, maximum, and n. A warm-up in a separate process does not
+  preload the measured process's cache. Repetitions are not counted as new
+  tests.
+Evidence: Order, processes, warm-up labels, and included samples.
+Application: Runner; both versions.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-13.
+Documented result: PASS by record: 34 cases × 2 versions × 5 measurements; 68
+  warm-ups excluded; 408 logs with uci/quit. The execution code opens one
+  process per sample; the OS PID may be reused. Case statistics in the C01-C02
+  detail sheet.
+
+===============================================================================
+AREA D. TIME, INTERRUPTIONS, AND EXECUTION FAILURES
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-D05. Process and protocol incidents
+Test 7 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 6, 7, 14.
+Objective: Process and protocol incidents.
+Preparation/input: Simulators: unexpected exit, exception with bestmove 0000
+  at a nonterminal root, illegal/duplicate bestmove, and truncated protocol.
+Procedure: Run each incident and compare the explanation and exported status
+  with the injected defect.
+Expected result: No silent success. Engine, tool, input, and external-
+  interruption defects are distinguished. A bestmove unrelated to the root is
+  not retained and the incident is not removed from the summary.
+Evidence: Fixtures, partial logs, output status, and diagnostic.
+Application: Runner and reader.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-23; EV-25.
+Documented result: PASS: six simulated UCI defects produce FAIL with a
+  diagnostic; exit ends with code 2 after closure; nonterminal 0000 and
+  illegal/duplicate/truncated output do not become success. The runner exports
+  worker/input/tool as FAIL and external_interruption as INCOMPLETE in samples
+  and summary; external manifest INTERRUPTED.
+
+-------------------------------------------------------------------------------
+A003-D06. External and internal measurement windows
+Test 8 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 4, 6.
+Objective: External and internal measurement windows.
+Preparation/input: Runner monotonic clock; simulator with a delay before info
+  and a delay between the last info and bestmove.
+Procedure: Measure from sending go until receiving bestmove, separating
+  startup/negotiation and, if measured, position loading; compare with test-
+  clock timestamps.
+Expected result: External duration includes the final segment and
+  communication; it is not replaced by the last info time. Undeclared startup
+  or warm-up is not added. With the simulated clock, the expected value is
+  exact; on real hardware T_RELOJ applies.
+Evidence: Timeline, units, resolution, and comparison with the test clock.
+Application: Runner; controlled clock and real verification.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-22; EV-23.
+Documented result: PASS: go→info 0.1202465 s, info→bestmove 0.2809028 s, and
+  external 0.4011501 s. Log go→bestmove 0.4011493 s: difference 0.0000008 s
+  ≤ T_RELOJ 0.25 s. Injected clock 1.000→1.400 s returns exactly 0.4 s;
+  internal info time 10 ms remains distinct.
+
+===============================================================================
+AREA E. PROFILING, OVERHEAD, AND MEMORY
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-E03. Invariance and observation overhead
+Test 9 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 3, 8.
+Objective: Invariance and observation overhead.
+Preparation/input: Fixed CAL workload; ordinary, Diagnostics, and profiling
+  configurations run separately.
+Procedure: Repeat with identical inputs and compare decisions/nodes at fixed
+  depth; measure overhead against the ordinary run.
+Expected result: Observation does not deliberately change search or ordering.
+  Functional equality is preserved; each overhead is recorded and compared
+  with the CAL budget. Profiling times are not used as ordinary speed.
+Evidence: Results by mode, repetition, and overhead calculation.
+Application: Candidate Release; Debug for diagnosis if a discrepancy arises.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-48; EV-40/41; EV-44/45.
+Documented result: PASS 11/29/2026: 36/36 identical signatures; Diagnostics
+  +5.2366% and +4.6996% (25%); WPR +0.7686% (35%). 30 measurements and 6
+  warm-ups.
+
+-------------------------------------------------------------------------------
+A003-E05. Continuous stability run
+Test 10 of 16
+-------------------------------------------------------------------------------
+
+Contract: Section 8.
+Objective: Continuous stability run.
+Preparation/input: One real CAL workload and MEM budget; initial proposed
+  duration of ten minutes, without expanding the 34 candidates.
+Procedure: Keep the process active for the fixed duration, observe CPU/memory/
+  response, and request controlled closure.
+Expected result: The run completes its duration without hang, failure, or
+  unexplained growth beyond MEM. If the selected workload does not sustain
+  enough computation, it is adjusted before the protocol is fixed, not after
+  a failure in order to pass. Instant root resolution does not substantiate
+  prolonged computation.
+Evidence: Continuous log, memory samples, activity intervals, and closure.
+Application: Candidate Release; duration fixed in CAL.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-14/EV-43; EV-49.
+Documented result: PASS 11/29/2026: 600.0001641 s; 6,000/6,000 valid samples;
+  direct CPU 591.90625 s, 98.6675% of one core, and activity 600/600 s;
+  maximum interval without progress 0.1018301 s. private_bytes peak 1,851,392 B
+  < 16 MiB. One bestmove, stop 0.2086 ms, exit 0, and executable SHA intact.
+
+===============================================================================
+AREA F. BUILD AND INHERITED REGRESSION
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-F01. Inherited integrated battery
+Test 11 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 3, 13, 14.
+Objective: Inherited integrated battery.
+Preparation/input: Candidate Release and Debug executables; drawruletest and
+  historical oracles.
+Procedure: Run the integrated battery and retain its complete result and
+  internal summaries. Verify necessary supplementary commands if a critical
+  path changes.
+Expected result: drawruletest: 64/64 and PASS structure in both. Historical
+  classifications are retained, including the general inventory PASS 45 /
+  FAIL 0 / OPEN 9 / BASELINE 10. Perft through d4 is covered with 24/24,
+  without counting it as another new inventory case.
+Evidence: Logs from both binaries, results of each block, and regression
+  dependencies.
+Application: Candidate Release and Debug.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-40–EV-42.
+Documented result: PASS 11/28/2026: Release 64/64; Debug 64/64 DRI PASS, eight
+  blocks 8/8, structure and integrated inventory PASS. The final Debug run
+  lasted 1,420.099 s and preserved the executable SHA.
+
+===============================================================================
+AREA G. PGN, GROUPING, AND STATISTICAL ANALYSIS
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-G01. Count and score with known results
+Test 12 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 10, 11.
+Objective: Count and score with known results.
+Preparation/input: STATS-20: twenty artificial definitive games, broken down
+  by color, from Section 3.
+Procedure: Import PGN and calculate planned/played/definitive, W/D/L, points,
+  and percentage for the target engine.
+Expected result: 8 wins, 6 draws, 6 losses; 11/20 points = 55%. As White:
+  4/2/4, 5/10 = 50%. As Black: 4/4/2, 6/10 = 60%. Evaluation annotations are
+  not interpreted as results.
+Evidence: Controlled PGN and counts by game, color, and total.
+Application: Analyzer; without organizing new games.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-17; EV-20.
+Documented result: PASS by record: 20 planned/imported/definitive; W8 D6 L6,
+  11/20=55%. White W4 D2 L4, 5/10=50%. Black W4 D4 L2, 6/10=60%. A [%eval]
+  annotation with a false result does not alter the count.
+
+-------------------------------------------------------------------------------
+A003-G06. Pairs, repeated openings, and incomplete pairs
+Test 13 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 10, 11.
+Objective: Pairs, repeated openings, and incomplete pairs.
+Preparation/input: Manifest with PairId, OpeningGroupId, reversed colors, and
+  planned weights; variants with an incomplete pair, same color, or repeated
+  opening.
+Procedure: Validate each pair and group all repetitions of a dependent
+  opening. Compare manifest and PGN before calculating uncertainty.
+Expected result: Independence is not inferred for each game or from a shared
+  ECO. A defective pair is identified. Repeated openings form one group; if
+  grouping/design information is missing, the report is limited to
+  description, without a certified CI.
+Evidence: Manifest, assignment of games to pairs/groups, and alerts.
+Application: Preparation and analyzer.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-20.
+Documented result: PASS by record: ten groups and .1 weights with correct
+  design; the four defective variants emit specific design_issues, invalidate
+  the CI, and deny complete design. Without design there is no inference.
+
+-------------------------------------------------------------------------------
+A003-G07. Confidence interval with a numerical oracle
+Test 14 of 16
+-------------------------------------------------------------------------------
+
+Contract: Section 11.
+Objective: Confidence interval with a numerical oracle.
+Preparation/input: H95-G statistical proposal from Section 4: STATS-20 with
+  ten groups of two games and p=0.55.
+Procedure: Calculate the grouped interval using the documented formula and
+  compare it with the independent calculation in Section 4.
+Expected result: Under the H95-G proposal: half-width 0.4294694083467376;
+  interval [0.1205305916532624, 0.9794694083467377], absolute tolerance 1e-9.
+  It is labeled conservative and conditional on the design. If the method is
+  replaced before the protocol is fixed, the formula and oracle are versioned
+  before acceptance is run.
+Evidence: Method/versioning, parameters, independent calculation, and numeric
+  comparison.
+Application: Analyzer; subject to explicit method selection before acceptance.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-17; EV-20.
+Documented result: PASS by record: 10 groups of two games, p=.55, half-width
+  0.4294694083467376; CI [0.1205305916532624, 0.9794694083467377]. Independent
+  calculation and analyzer differ by less than 1e-9; conservative label and
+  validated design.
+
+===============================================================================
+AREA H. EXPORT, INTEGRATION, AND CLOSURE
+===============================================================================
+
+-------------------------------------------------------------------------------
+A003-H03. Complete execution and procedure reproduction
+Test 15 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 1, 4, 12, 14.
+Objective: Complete execution and procedure reproduction.
+Preparation/input: Source/tool package, corpus, CAL manifest, and identified
+  binaries; declared Windows environment.
+Procedure: Perform the technical and ordinary runs end to end, comparing
+  versions; repeat from retained inputs without manually editing results.
+Expected result: Results for the 34 records, summary, incidents, configuration,
+  and logs are obtained. Deterministic fields reproduce under identical state;
+  times are described as variable. Partial failures remain visible and the
+  closure decision is supported by evidence from A-G.
+Evidence: Execution package, manifests, matrices, summaries, and reproduction
+  record.
+Application: Integration; main automation.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-52; EV-13–EV-16; EV-51.
+Documented result: PASS 11/29/2026: 816/816 searches, 340/340 cross-version
+  pairs across both runs, 408/408 signatures across runs and historical/
+  ordinary data; 68/68 reproducible groups per run. 816 logs; 12/12 NPS values
+  recalculated by stratum.
+
+-------------------------------------------------------------------------------
+A003-H04. Real match pilot and closure record
+Test 16 of 16
+-------------------------------------------------------------------------------
+
+Contract: Sections 10, 12, 14.
+Objective: Real match pilot and closure record.
+Preparation/input: alpha-003 against alpha-002, four openings fixed in advance
+  and reversed colors, eight total games in Myracle at 900+10.
+Procedure: Fix binaries/GUI/openings/adjudication/ponder/book/tablebases, play
+  after passing the technical tests, save PGNs, and process them with the
+  analyzer.
+Expected result: The real procedure records and reads the series, its eight
+  planned games, results, and incidents. Winning or demonstrating strength/
+  equivalence is not required. A pending game or failure is investigated and
+  documented before closure. The matrix of 54 tests with real results and
+  limitations is retained.
+Evidence: Myracle configuration, PGNs, available logs, report, and closure
+  decision.
+Application: Guided pilot; automated game execution.
+Final status: PASS.
+Evidence classification: STRONG.
+Closure evidence: EV-53.
+Documented result: PASS 11/30/2026: Pilot 8/8 at 900+10, alpha-003 5–3;
+  Preflight v2 8/8 at 120+1, alpha-002 6–2. PGNs 16/16 legal and coherent;
+  FENs 8/8 exact across series; complete UCI negotiation and traceability; two
+  documented time losses.
+
+===============================================================================
+6. SAMPLE COVERAGE MATRIX
+===============================================================================
+
+A003-A03  PASS  Complete import of the 34 records
+A003-A05  PASS  FEN validation and rejection without a residual position
+A003-B01  PASS  Depth-4 node oracle
+A003-B03  PASS  Confirmed snapshot and consumed work
+A003-C01  PASS  alpha-002/alpha-003 comparison on the 34 candidates
+A003-C02  PASS  Repetitions, warm-up, and A/B order
+A003-D05  PASS  Process and protocol incidents
+A003-D06  PASS  External and internal measurement windows
+A003-E03  PASS  Invariance and observation overhead
+A003-E05  PASS  Continuous stability run
+A003-F01  PASS  Inherited integrated battery
+A003-G01  PASS  Count and score with known results
+A003-G06  PASS  Pairs, repeated openings, and incomplete pairs
+A003-G07  PASS  Confidence interval with a numerical oracle
+A003-H03  PASS  Complete execution and procedure reproduction
+A003-H04  PASS  Real match pilot and closure record
+
+===============================================================================
+7. QUANTITATIVE SUMMARY AND CONCLUSIONS
+===============================================================================
+
+  A. 2/2 PASS
+  B. 2/2 PASS
+  C. 2/2 PASS
+  D. 2/2 PASS
+  E. 2/2 PASS
+  F. 1/1 PASS
+  G. 3/3 PASS
+  H. 2/2 PASS
+
+SAMPLE TOTAL: 16/16 PASS (100%), STRONG evidence.
+COMPLETE INVENTORY TOTAL: 54/54 PASS (100%), STRONG evidence.
+
+1. A03 and A05 verify corpus integrity and rejection of invalid inputs
+   without improperly reusing a previous root.
+2. B01 and B03 distinguish deterministic accounting from unconfirmed work.
+3. C01 and C02 substantiate repeated comparison under controlled conditions.
+4. D05 and D06 verify failure handling and timing windows.
+5. E03 and E05 document observation overhead and execution stability.
+6. F01 substantiates preservation of inherited integrated regression.
+7. G01, G06, and G07 cover scoring, grouping, and uncertainty calculation.
+8. H03 and H04 document end-to-end reproduction and the competitive pilot.
+
+The official 15+10 pilot ended 5–3 in favor of alpha-003. Preflight v2 at
+2+1 ended 6–2 in favor of alpha-002, with two alpha-003 losses on time.
+The time controls are not combined for playing-strength inference. The
+pilot substantiates execution and traceability, not statistical superiority
+or equivalence. Full evidence remains in the private repository.
+
+===============================================================================
+END OF REPRESENTATIVE INVENTORY — 16 VERIFIED TESTS
+===============================================================================

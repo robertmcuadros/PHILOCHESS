@@ -1,0 +1,2475 @@
+==============================================================================
+PHILOCHESS 0.3-alpha-001
+REPRESENTATIVE TEST INVENTORY
+UCI INFINITE ANALYSIS AND SEARCH CONTROL
+DESIGN AND EXECUTION SAMPLE — 16 OF 64 TESTS
+==============================================================================
+
+Author and copyright holder: Robert M. Cuadros.
+Copyright © 2026 Robert M. Cuadros. Some rights reserved.
+
+This document is distributed under the Creative Commons international license
+Attribution-NonCommercial-NoDerivatives 4.0
+(CC BY-NC-ND 4.0).
+
+Project repository:
+https://github.com/robertmcuadros/PHILOCHESS
+
+License:
+https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en
+
+Date: September 7, 2026
+
+Sample preparation date: December 19, 2026
+
+This public edition contains 16 tests from the complete inventory (25%),
+two per block. It preserves the original identifiers, numbering and test
+records, including the execution evidence available in them.
+It does not replace the complete inventory. References to the full suite
+in the technical basis and oracles retain their original scope.
+Historical results do not represent a new execution.
+
+Working document prepared from:
+- the public specification of the Universal Chess Interface (UCI) protocol,
+  developed by Stefan Meyer-Kahlen and Rudolf Huber;
+- the canonical perft results from Chess Programming Wiki for the initial
+  position and positions 4 and 5, used as reserved oracles;
+- the complete source code of PHILOCHESS 0.2-alpha-013 — Draw-Rule
+  Integration and Cross-Rule Regression;
+- the inherited iterative-deepening, principal-variation, alpha-beta,
+  quiescence-search, and time-management architecture;
+- the state-isolation, UCI-history, and draw-rule contracts closed in
+  PHILOCHESS 0.2;
+- the diagnostic output of the baseline version for the go, stop, isready,
+  and quit commands;
+- the cross-cutting PHILOCHESS Adversarial and Out-of-Distribution Validation
+  protocol defined for the PHILOCHESS 0.3 inventories.
+
+Primary technical source:
+https://backscattering.de/chess/uci/
+
+The address above provides an accessible HTML copy of the April 2006 UCI
+specification, originally published by Shredder Chess.
+
+Auxiliary source for the Block 8 perft oracles:
+https://www.chessprogramming.org/Perft_Results
+
+The complete inventory records sixty-four verified tests across the eight blocks of the
+PHILOCHESS 0.3-alpha-001 inventory and documents its final execution with
+64 PASS out of 64 tests. Block 1 defines the interpretation of the go command,
+protects the inherited finite modes, and documents three failures of the
+baseline version related to Infinite.
+
+Block 2 defines the continuous iterative-deepening contract: sequence and
+commitment of completed iterations, absence of a hidden ceiling, continuity
+with a stable PV and known mate, positional coverage, and preservation of the
+last completed result when interrupted. Block 3 defines stop processing,
+response latency, final output, and bestmove uniqueness. Block 4 defines the
+semantics and consistency of depth, seldepth, score, nodes, time, nps, PV, and
+bestmove. Block 5 governs concurrent input, successive searches, and state
+isolation. Block 6 subjects finite modes to the new concurrent controller and
+defines metamorphic equivalences across executions, parameter orderings, and
+build configurations. Block 7 subjects the system to extreme positions,
+adversarial UCI sequences, rapid cycles, and the ChessBase Reader 2017 and
+Myracle interfaces. Block 8 closes the inventory with reserved scenarios,
+regression of inherited rules and search, perft, time management, binary
+parity, clean shutdown, and cross-cutting acceptance.
+
+Baseline execution is closed for the sixty-three tests applicable to
+PHILOCHESS 0.2-alpha-013: twenty-six expected and confirmed PASS results,
+thirty-six expected and confirmed FAIL results, and one complete differential
+oracle frozen in IASC-R03. In Block 8, IASC-R01 through IASC-R07 were executed
+against the baseline; IASC-R08 is not applicable to it. All sixty-four tests
+were executed against the frozen PHILOCHESS 0.3-alpha-001 candidate, all with
+PASS results, including IASC-R08 as the final acceptance gate.
+
+==============================================================================
+1. OBJECTIVE AND SCOPE
+==============================================================================
+
+The complete inventory constitutes the formal document intended to validate:
+
+    PHILOCHESS 0.3-alpha-001 — UCI Infinite Analysis and Search Control.
+
+The complete suite contains 64 tests distributed across eight blocks:
+
+    Block 1 — go interpretation and correct limit selection          8 tests
+    Block 2 — Iterative deepening in Infinite mode                   8 tests
+    Block 3 — Stop, safe interruption, and bestmove                  8 tests
+    Block 4 — UCI information, depth, score, and PV                  8 tests
+    Block 5 — Concurrency, successive searches, and state            8 tests
+    Block 6 — Finite modes and metamorphic equivalences              8 tests
+    Block 7 — Extreme, adversarial, and interface cases              8 tests
+    Block 8 — Reserved tests, regression, and acceptance             8 tests
+                                                                    --------
+    Total                                                           64 tests
+
+The technical objective of the first block is to verify that PHILOCHESS:
+
+- interprets go infinite as a mode without an automatic depth or time limit
+  and does not retain SEARCH_DEFAULT_DEPTH = 1 as an effective ceiling;
+- preserves the behavior of go depth N and completes exactly the requested
+  depth before emitting bestmove;
+- preserves go movetime mode and the inherited soft/hard allocation;
+- selects wtime and winc when White is to move;
+- selects btime and binc when Black is to move;
+- interprets clock parameters independently of their order;
+- prevents clock data from terminating a search marked as infinite;
+- prevents depth and movetime from terminating a search that also contains
+  the infinite token.
+
+The technical objective of the second block is to verify that PHILOCHESS:
+
+- completes successive depths 1, 2, 3, and beyond during go infinite;
+- reports only completed iterations and in increasing order;
+- does not introduce a hidden finite ceiling in an ordinary position;
+- preserves the best move, score, and PV of the last completed iteration;
+- continues deepening even when an iteration finds a stable variation;
+- keeps the search active until an external termination command;
+- preserves deepening in quiet and tactical positions;
+- discards an interrupted iteration without partial commitment.
+
+The technical objective of the third block is to verify that PHILOCHESS:
+
+- processes stop while the search is active;
+- stops work as soon as reasonably possible;
+- preserves the result of the last completed iteration;
+- emits coherent final information before bestmove;
+- emits exactly one bestmove for each go;
+- responds correctly to an immediate stop;
+- safely ignores a stop received when no search is active;
+- avoids hangs, duplicate responses, and incomplete termination.
+
+The technical objective of the fourth block is to verify that PHILOCHESS:
+
+- reports depth and seldepth with the correct meaning;
+- reports score from the perspective of the side to move;
+- keeps nodes and time as non-decreasing cumulative values;
+- calculates nps consistently from nodes and time;
+- reports a legal PV corresponding to the announced iteration;
+- preserves valid mate scores and mate distances;
+- produces final information consistent with bestmove;
+- avoids mixing data from discarded iterations with the last completed one.
+
+The technical objective of the fifth block is to verify that PHILOCHESS:
+
+- keeps input processing available while searching;
+- responds readyok to isready without stopping the active search;
+- isolates two successive infinite searches;
+- completely retires the state of a search that has already been stopped;
+- correctly replaces position and history through a new position command;
+- does not carry a stop signal into a later search;
+- processes quit during a search without leaving active work behind;
+- preserves UCI history, draw rules, and position state.
+
+The technical objective of the sixth block is to verify that PHILOCHESS:
+
+- preserves go depth, go movetime, and clock controls;
+- preserves the soft/hard management closed in PHILOCHESS 0.2;
+- produces coherent results at fixed depth;
+- compares go depth N with go infinite stopped after depth N;
+- preserves interpretation under equivalent parameter orderings;
+- maintains functional parity between Release and Debug;
+- avoids regressions in inherited PV and deepening behavior;
+- correctly distinguishes finite termination from a stop command.
+
+The technical objective of the seventh block is to verify that PHILOCHESS:
+
+- responds to stop in high-branching positions;
+- responds to stop during an extensive quiescence search;
+- preserves correct results in checks and forced sequences;
+- handles terminal roots and draws in a defined way;
+- tolerates deliberately adversarial but valid UCI sequences;
+- operates correctly in ChessBase Reader 2017;
+- operates correctly in Myracle;
+- remains stable under rapid start-and-stop cycles.
+
+The technical objective of the eighth block is to verify that PHILOCHESS:
+
+- passes reserved scenarios not used to design the implementation;
+- preserves the draw rules closed in alpha-013;
+- preserves inherited mobility, PST, quiescence, PV, and ordering;
+- preserves perft results and full legality;
+- preserves the existing time-management tests;
+- maintains parity between Release and Debug configurations;
+- shuts down without hangs or active threads;
+- passes cross-regression and final alpha-001 acceptance.
+
+The tests in this inventory are classified along three independent axes:
+
+    Nature:       normal, extreme, or adversarial.
+    Exposure:     development or reserved.
+    Relationship: individual, regression, or metamorphic.
+
+A reserved test may be normal, extreme, or adversarial. Likewise, a
+metamorphic test may compare two executions belonging to any of those classes.
+This separation avoids treating “reserved” as if it were a chess property of
+the position.
+
+The VERIFIED status used in this version means that the position, UCI
+sequence, calculated limits, and expected functional result have been reviewed.
+The PASS status recorded for PHILOCHESS 0.3-alpha-001 additionally means that
+the frozen candidate passed the corresponding execution.
+
+==============================================================================
+2. TECHNICAL BASIS AND ORACLES
+==============================================================================
+
+2.1 Baseline-version behavior
+
+PHILOCHESS 0.2-alpha-013 defines:
+
+    SEARCH_DEFAULT_DEPTH      = 1
+    SEARCH_ABSOLUTE_MAX_DEPTH = 64
+
+SearchLimits begins with:
+
+    depth          = SEARCH_DEFAULT_DEPTH
+    depthSpecified = false
+    infinite       = false
+
+parseGoLimits recognizes the infinite token and sets the corresponding flag.
+However, it does not modify depth or depthSpecified. Afterwards,
+finalizeGoLimitsForPosition preserves depth 1 when infinite is present without
+movetime and without an explicit depth.
+
+The observable consequence is:
+
+    info string go limits depth 1 infinite
+    info depth 1 ...
+    bestmove ...
+
+The search ends after the first iteration, and only then can the main loop read
+the stop command that was already pending.
+
+2.2 Synchronous search and stdin processing
+
+The alpha-013 main loop calls searchBestMove directly inside the branch that
+processes go. While that function has not returned, the same thread does not
+execute getline again and cannot receive stop, isready, or quit.
+
+The baseline-version stop command does not alter SearchContext. Its response is:
+
+    info string stop command received; no active asynchronous search
+
+The output correctly describes the existing limitation, but it does not satisfy
+the contract required for continuous analysis.
+
+The inventory does not impose a C++ class or necessarily require a specific
+thread architecture. It does require the observable behavior: PHILOCHESS must
+be able to process UCI input while calculating and must be able to interrupt an
+active search without corrupting its state.
+
+2.3 External UCI protocol contract
+
+The UCI protocol establishes two central obligations for this alpha:
+
+    go infinite
+        search until stop is received and do not terminate autonomously;
+
+    stop
+        stop the search as soon as possible and respond with bestmove.
+
+Standard input must remain processable while the engine is thinking.
+In addition, isready must be able to receive a readyok response during the
+search without stopping it. The specific isready tests belong to Block 5.
+
+2.4 Effective search modes
+
+For the scenarios covered by this inventory, the following are distinguished:
+
+    Infinite
+        has no automatic termination cause;
+        terminates through stop or quit;
+
+    FixedDepth
+        terminates after completing the requested depth;
+
+    MoveTime
+        terminates according to the requested fixed time;
+
+    ClockTime
+        terminates according to the budget calculated from the clock of the
+        side to move.
+
+Each go command must produce an unambiguous effective mode. Parameters may be
+retained for diagnostics, but two incompatible causes must not remain active
+simultaneously as termination limits.
+
+2.5 Functional precedence of infinite
+
+The infinite token means that the search must not terminate without receiving
+stop. Therefore, when a command contains infinite together with finite
+parameters, PHILOCHESS must adopt Infinite as the effective mode.
+
+This rule protects both combinations that an interface might produce and
+adversarial inputs that are syntactically valid:
+
+    go wtime ... btime ... infinite
+    go depth ... movetime ... infinite
+
+Finite values may be recorded, but they cannot become automatic termination
+causes within that invocation.
+
+2.6 Iterative deepening and iteration commitment
+
+searchBestMove already contains a deepening loop:
+
+    for currentDepth = 1 ... requestedDepth
+
+After completing an iteration, it commits the following in SearchResult:
+
+    bestMove
+    score
+    depth
+    completedIterations
+    principalVariation
+
+If the time limit interrupts an iteration, the existing version records
+interruptedDepth and preserves the data from the last completed iteration.
+This commitment contract must be reused for stop: an incomplete iteration
+cannot replace the previously committed result.
+
+2.7 Inherited time management
+
+For go movetime M:
+
+    hardlimit = M
+    softlimit = floor(0.85 × M)
+
+Under clock control, alpha-013 calculates:
+
+    target = remaining / movestogo + increment / 2
+
+and constrains the result through an emergency reserve. Block 1 does not
+redesign that policy; it protects it as the baseline.
+
+For the figures used in IASC-L04:
+
+    remaining  = 10000
+    increment  = 100
+    movestogo  = 20
+    hardlimit  = 550
+    softlimit  = 467
+
+For the figures used in IASC-L05:
+
+    remaining  = 20000
+    increment  = 500
+    movestogo  = 20
+    hardlimit  = 1250
+    softlimit  = 1062
+
+2.8 Order of go parameters
+
+Parameters after go do not depend on a fixed position within the line, except
+for the variable list following searchmoves. The clock parameters used in this
+block must produce the same limits regardless of their order.
+
+IASC-L06 is a metamorphic test: it compares two syntactically different
+commands that represent exactly the same time control. The oracle requires
+mode and limit equality, but not equality of nodes, final depth, PV, or
+bestmove, because these are two independent timed searches.
+
+2.9 Diagnostics and implementation freedom
+
+Alpha-013 already reports limits through:
+
+    info string go limits ...
+
+Alpha-001 may preserve this form or extend it with a mode field. The inventory
+does not require an exact internal phrase. It does require the output or test
+harness to make the following observable:
+
+    effective mode
+    effective depth, if any
+    effective movetime, if any
+    softlimit and hardlimit, if any
+    received clock data
+    presence of the infinite token
+
+In Infinite mode, depth 1 must not be announced as an effective limit, nor may
+softlimit/hardlimit be announced as termination causes.
+
+2.10 Test-controller conventions
+
+Actions delimited by brackets belong to the controller and are not sent to the
+engine as UCI text.
+
+    [wait for depth N]
+        wait for an info line from a completed iteration N;
+
+    [keep search running for T]
+        verify that bestmove does not appear during that interval;
+
+    [send stop]
+        transmit stop through stdin while go remains active.
+
+    [record info depth N]
+        retain the complete line from the last reported iteration N;
+
+    [send stop during depth N]
+        transmit stop after completing depth N - 1 and before iteration N is
+        committed.
+
+    [mark t_stop and send stop]
+        record the transmission instant and send stop through stdin;
+
+    [wait for bestmove]
+        wait for the bestmove line corresponding to the active go;
+
+    [observe output for T]
+        verify for T that no additional response appears;
+
+    [send stop immediately]
+        record t_stop and transmit stop without waiting for a completed
+        iteration.
+
+    [mark t_ready and send isready]
+        record the transmission instant and send isready through stdin.
+
+    [wait for readyok]
+        wait for the corresponding response without stopping the active search.
+
+    [mark t_go and send go ...]
+        record the transmission instant and send the indicated go command.
+
+    [wait for bestmove and mark t_bestmove]
+        wait for the response from the active go and record the reception
+        instant.
+
+    [mark t_quit and send quit]
+        record the transmission instant and order process shutdown.
+
+    [wait for process termination]
+        verify that the process and its search work have ended.
+
+The controller must use bidirectional communication. It is not sufficient to
+provide all lines through a static file and wait for the process to terminate,
+because the purpose is precisely to verify concurrent input during the search.
+
+2.11 Positions and bestmove legality
+
+All eight Block 1 tests use the initial position. IASC-L05 adds e2e4 to place
+Black to move:
+
+    position startpos moves e2e4
+
+Both positions are ordinary, have legal moves, and are not affected by
+checkmate, stalemate, dead position, or history-based draw rules.
+
+When a finite mode terminates or an Infinite search receives stop:
+
+    bestmove must be a legal move from the root
+    bestmove 0000 is not valid
+
+The specific move is not part of the oracle for this block.
+
+Block 2 introduces the FEN positions stated inside each test. Their legality,
+side to move, number of legal moves, and non-terminal nature have been
+verified. A specific move is required only when the root has exactly one legal
+move; in the mate position, the selected move is required to produce the
+announced mate without prescribing which valid mating alternative must be
+chosen.
+
+Block 3 reuses verified positions when continuity with Block 2 better isolates
+stop behavior. It also adds one additional opening position whose legality and
+43 root moves were independently verified.
+
+Block 4 reuses those verified roots to isolate the semantics of UCI output. It
+adds a pair with identical piece placement and a different side to move to
+check the sign of score without requiring a specific magnitude.
+
+Block 5 reuses already verified positions and histories to separate concurrency
+defects from any chess uncertainty. Each output is associated with the go
+command that originated it, and no search state may remain active after its
+bestmove or after process termination.
+
+Block 6 reuses already verified positions and budgets to compare finite and
+metamorphic executions without introducing a new chess variable. Timed
+comparisons exclude time, nps, final depth, PV, and bestmove when those fields
+are not expressly part of the oracle.
+
+Block 7 combines verified roots with new sequences and environments. The
+Kiwipete position has 48 legal moves. Interface tests do not accept the image
+shown by the GUI as sufficient evidence: they also require a bidirectional
+trace that allows each command and each response to be attributed to its UCI
+interval.
+
+Block 8 introduces two canonical reserved roots that do not appear in Blocks
+1–7 and combines rules, differential, perft, and time regressions with a final
+acceptance gate. IASC-R01 through IASC-R07 are run against alpha-013 to fix the
+baseline and its inherited oracles. The first execution of those tests against
+the candidate requires alpha-001 to be frozen beforehand; IASC-R08 remains
+exclusive to final acceptance.
+
+2.12 Cross-cutting validation of Block 1
+
+The block distribution is:
+
+    Normal tests:       IASC-L01 through IASC-L06
+    Adversarial tests:  IASC-L07 and IASC-L08
+    Regression tests:   IASC-L02 through IASC-L06
+    Metamorphic test:   IASC-L06
+
+Reserved tests are concentrated in Block 8; extreme scenarios appear when the
+contract requires them. Tests are not mechanically multiplied across every
+axis; each case receives the labels required by its function.
+
+2.13 Block 1 oracles
+
+The oracles observe, as applicable:
+
+    effective mode
+    requested depth and effective depth
+    movetime
+    wtime and btime
+    winc and binc
+    movestogo
+    softlimit and hardlimit
+    reported completed iterations
+    premature appearance or absence of bestmove
+    bestmove legality
+    need for stop
+    invariance under parameter ordering
+
+2.14 Identifier convention
+
+The identifiers follow the pattern:
+
+    IASC-Lnn
+    IASC-Dnn
+    IASC-Snn
+    IASC-Inn
+    IASC-Cnn
+    IASC-Fnn
+    IASC-Ann
+    IASC-Rnn
+
+where:
+
+- IASC means Infinite Analysis and Search Control;
+- L means Limits;
+- D means Deepening;
+- S means Stop;
+- I means Information;
+- C means Concurrency;
+- F means Finite;
+- A means Adversarial;
+- R means Reserved;
+- nn represents the two-digit sequential number.
+
+2.15 Block 2 oracles
+
+The second-block oracles observe:
+
+    increasing gap-free sequence of completed depths
+    absence of bestmove before stop
+    continuity after a stable PV or a mate score
+    identity between final bestmove and the first move of the last completed PV
+    preservation of score and PV from the last committed iteration
+    discard of the incomplete iteration upon receiving stop
+    legality of PV and bestmove in quiet and tactical positions
+
+2.16 Block 3 oracles
+
+The controller records:
+
+    t_stop        instant when stop is transmitted
+    t_bestmove    instant when the complete bestmove line is received
+    latency       t_bestmove - t_stop
+
+The maximum admissible latency in these tests is 1000 ms. The interval is
+measured by an automated controller; the time a person takes to type commands
+is not part of the result.
+
+The oracles observe:
+
+    stop processing with an active search
+    cooperative abandonment of alpha-beta and quiescence search
+    preservation of the last completed iteration
+    ordering of the final information relative to bestmove
+    identity between bestmove and the first move of the last completed PV
+    emission of exactly one bestmove for each stopped go
+    safe response to immediate, inactive, and repeated stop
+    absence of hangs, duplicate responses, and output after bestmove
+
+When a test intends to interrupt depth N and that iteration finishes before
+stop is observed, the controller repeats the attempt at depth N + 1. That
+inconclusive execution is counted as neither PASS nor FAIL.
+
+IASC-D08 verifies the integrity of the committed result; IASC-S02 adds
+concurrent stop processing, its latency, and the bestmove response.
+
+2.17 Block 4 oracles
+
+The fourth-block oracles observe:
+
+    distinct meaning of depth and seldepth
+    non-decreasing accumulation of nodes and time
+    arithmetic consistency of nps with nodes and time
+    score perspective according to the side to move
+    full legality of each PV from its root position
+    valid sign and distance of mate scores
+    identity between bestmove and the first move of the last completed PV
+    exclusion of score and PV belonging to a discarded iteration
+
+For each info line containing nodes, time, and nps, the controller calculates:
+
+    expected nps = floor(1000 × nodes / max(time, 1))
+
+PVs are replayed from the root of their own search. Every move must be legal in
+the position resulting from the previous move; validating only the first move
+is not sufficient.
+
+2.18 Block 5 oracles
+
+The controller associates each info line and each bestmove with the interval
+started by its own go command. A search is closed upon receiving its bestmove;
+after that line, no information belonging to that search may appear.
+
+For tests involving isready, the following are recorded:
+
+    t_ready       instant when isready is transmitted
+    t_readyok     instant when readyok is received
+    latency       t_readyok - t_ready
+
+The maximum admissible latency is 1000 ms. Readyok confirms engine
+availability, but does not stop, restart, or replace the active search.
+
+The other block oracles observe:
+
+    one-to-one correspondence between isready and readyok
+    isolation of information and bestmove between successive go commands
+    complete retirement of the worker and state after stop
+    atomic replacement of position and history through position
+    reset of the stop signal before a later search
+    preservation of draw diagnostics belonging to each root
+    bounded quit termination without hang or residual work
+
+For quit, the latency between t_quit and process termination is recorded. The
+limit is 1000 ms. The protocol does not require bestmove to be emitted in
+response to quit; if one is emitted, it must be unique and legal for the root
+that was active.
+
+2.19 Block 6 oracles
+
+FixedDepth, MoveTime, and ClockTime modes are executed through the same search
+controller as Infinite. A finite mode must terminate by its own limit, fully
+retire its worker, and emit exactly one bestmove without requiring stop.
+
+Metamorphic relationships compare only the fields defined in each test. In
+particular:
+
+    two equivalent command orderings compare mode, parameters, and budget;
+    Release and Debug compare depth, seldepth, nodes, score, PV, and bestmove;
+    two nested depth limits compare the common prefix of iterations;
+    FixedDepth and Infinite compare the last completed result at the same
+    depth.
+
+Time and nps are excluded from comparisons between processes or timed searches.
+In a FixedDepth/Infinite comparison, equality of nodes is not required either,
+because the stop request may be observed after additional work has begun.
+Score, PV, and bestmove must nevertheless come from the completed iteration
+specified by the oracle.
+
+For movetime and ClockTime, the calculated softlimit and hardlimit, automatic
+termination, and the external margin specified in each test from go to
+bestmove are verified. That margin detects a hang or failure to terminate; it
+does not replace internal time limits or require equal durations across
+executions.
+
+Finite termination and stop-based termination have different observable
+orders: in the former, bestmove precedes any stop; in Infinite, bestmove cannot
+appear until the controller sends stop.
+
+2.20 Block 7 oracles
+
+High-branching and quiescence tests measure the response to stop using the same
+t_stop and t_bestmove instants as Block 3. The maximum latency is 1000 ms, and
+an interrupted iteration may not be published as complete.
+
+IASC-A02 uses a development-harness-only barrier at the first entry into
+quiescence. The barrier makes it possible to confirm that depth 1 is not yet
+committed, transmit stop, and then resume the worker. It does not modify the
+UCI protocol and does not remain enabled in the ordinary executable.
+
+Already-terminal roots are a legitimate exception to Infinite persistence:
+checkmate and stalemate return bestmove 0000 because no legal move exists. An
+automatic draw with legal moves preserves the inherited contract and returns a
+legal move different from 0000.
+
+Adversarial bursts are transmitted without waiting for intermediate responses.
+The controller counts isready/readyok correspondences, associates bestmove with
+its go, and verifies causal order relative to stop. Optional UCI commands that
+an interface may insert are recorded, but do not alter those oracles.
+
+ChessBase Reader 2017 and Myracle are tested using the Release executable from
+the same revision. The exact version of each GUI is recorded, and a
+bidirectional UCI logger or proxy is interposed. PASS simultaneously requires a
+responsive interface, a visible legal PV, and a trace containing go infinite,
+stop, and exactly one subsequent bestmove for each stopped search.
+
+Rapid-cycle testing counts twelve complete intervals. Each begins with go,
+ends with its single bestmove, and must be free of residual output before the
+next position. Final shutdown through quit must also not exceed 1000 ms.
+
+2.21 Block 8 oracles
+
+Block 8 functions as a reserved acceptance set for the candidate. IASC-R01
+through IASC-R07 may be run against alpha-013 to freeze the baseline, but
+alpha-001 must be frozen before being subjected to those reserved tests for the
+first time. IASC-R08 is executed exclusively against the candidate and is not
+used to define the correctness it is intended to observe.
+
+The eighth-block oracles observe:
+
+    Infinite continuity on a reserved root
+    preservation of the draw rules closed in alpha-013
+    differential equivalence of evaluation, quiescence, PV, and ordering
+    exact perft counts and complete make/unmake restoration
+    preservation of inherited time-management budgets
+    semantic parity between Release and Debug
+    complete retirement of the worker on every termination path
+    cumulative 64/64 fulfillment as the acceptance condition
+
+R03 distinguishes deterministic semantic fields from timing metrics. R04 uses
+canonical perft oracles. R05 reuses budgets already closed in this inventory.
+R08 requires tests 1–63 to be PASS before its own final sequence is evaluated;
+no later success compensates for an earlier failure.
+
+The VERIFIED status of Block 8 means that the position, procedure, oracle, and
+acceptance criterion have been reviewed. IASC-R01 through IASC-R07 also have
+documented execution against alpha-013 and were later executed against the
+frozen candidate. With 63 PASS results out of the 63 preceding tests, IASC-R08
+was executed as the final gate and also obtained PASS. Block 8 therefore closes
+with 8/8 PASS.
+
+==============================================================================
+3. BLOCK 1 — GO INTERPRETATION AND CORRECT LIMIT SELECTION
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-L01 — go infinite with no residual finite limit
+Test 1 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Primary positive control of Infinite mode.
+  Normal nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that go infinite selects Infinite mode and does not inherit
+  SEARCH_DEFAULT_DEPTH = 1 as an effective limit.
+
+UCI sequence:
+
+  uci
+  isready
+  ucinewgame
+  position startpos
+  go infinite
+  [wait for depth 2]
+  stop
+
+Position state:
+- White to move.
+- Legal initial position.
+- Legal moves: 20.
+- The root is not terminal and does not satisfy any draw rule.
+
+Received limits:
+- infinite: present.
+- explicit depth: no.
+- movetime: no.
+- clock data: no.
+
+Expected effective mode:
+  Infinite.
+
+Expected result:
+- There is no effective depth 1 limit.
+- There are no softlimit or hardlimit values.
+- At least the completed depth 1 and depth 2 iterations are reported.
+- bestmove does not appear before stop is sent.
+- After stop, exactly one legal bestmove appears.
+
+PASS criterion:
+  PHILOCHESS keeps the search active until stop, exceeds depth 1, and then
+  responds with a single legal move.
+
+FAIL criterion:
+  The search ends at depth 1, bestmove appears before stop, a nonexistent time
+  limit is applied, the final response is missing, or bestmove is illegal.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. It reports “depth 1 infinite”, completes a single iteration,
+  emits bestmove, and only then processes stop.
+
+Baseline execution record:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* “go limits depth 1 infinite” was reported.
+* Only depth 1 was completed.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* “bestmove b1c3” was emitted before stop was received.
+* b1c3 is a legal move.
+* After stop, the engine reported that no asynchronous search was active.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-L08 — infinite versus simultaneous depth and movetime
+Test 8 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Adversarial precedence control between incompatible modes.
+  Adversarial nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm the functional precedence of Infinite when the command also contains
+  a depth and a fixed time.
+
+UCI sequence:
+
+  ucinewgame
+  position startpos
+  go depth 2 movetime 100 infinite
+  [wait for depth 3]
+  [keep the search active beyond 100 ms]
+  stop
+
+Position state:
+- White to move.
+- Legal initial position.
+- Legal moves: 20.
+- The root is not terminal and does not satisfy any draw rule.
+
+Received limits:
+
+  depth       = 2
+  movetime    = 100 ms
+  infinite    = present
+
+Expected effective mode:
+  Infinite.
+
+Expected result:
+- depth 2 may be recorded, but does not act as an effective ceiling.
+- movetime 100 may be recorded, but does not generate an effective limit.
+- At least depth 3 is completed and reported.
+- The search remains active beyond 100 ms.
+- bestmove does not appear before stop.
+- After stop, exactly one legal bestmove appears.
+
+PASS criterion:
+  Infinite is the only effective mode, and no finite condition terminates the
+  search before stop.
+
+FAIL criterion:
+  The search ends at depth 2, ends because of movetime, emits bestmove before
+  stop, omits the final response, or returns an illegal move.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. The movetime branch prevails, and depth 2 additionally remains
+  a finite ceiling.
+
+Baseline execution record:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* depth = 2, movetime = 100 ms, and infinite were received.
+* “go limits depth 2 movetime 100 softlimit 85 hardlimit 100 infinite” was
+  reported.
+* Depth 2 remained active as an effective limit.
+* Movetime also generated the time limits softlimit = 85 ms and
+  hardlimit = 100 ms.
+* Therefore, infinite did not neutralize the finite conditions.
+* Only depth 1 and depth 2 were completed and reported.
+* Depth 3 was neither reached nor reported.
+* “time control soft 85 hard 100 elapsed 1” was reported.
+* The elapsed time of 1 ms demonstrates that effective termination was caused
+  by depth 2 before movetime was reached.
+* “iterative deepening completed 2 of 2 iterations” was reported.
+* The search did not remain active beyond 100 ms.
+* “bestmove b1c3” was emitted before stop was received.
+* b1c3 is a legal move, but it was emitted prematurely.
+* After stop, the engine reported that no asynchronous search was active.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+4. BLOCK 2 — ITERATIVE DEEPENING IN INFINITE MODE
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-D07 — Continuity after finding mate
+Test 15 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Extreme continuity control in the presence of a conclusive solution.
+  Extreme nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that finding mate neither emits bestmove nor terminates a UCI
+  Infinite search before stop is received.
+
+FEN position:
+
+  7k/5K2/6Q1/8/8/8/8/8 w - - 0 1
+
+UCI sequence:
+
+  ucinewgame
+  position fen 7k/5K2/6Q1/8/8/8/8/8 w - - 0 1
+  go infinite
+  [wait for the first completed iteration with score mate 1 at depth m]
+  [wait for depth m + 1 and depth m + 2]
+  stop
+
+Position state:
+- White to move.
+- Legal, non-terminal position.
+- Legal moves: 26.
+- At least one legal mate in one exists.
+
+Expected result:
+- After reporting score mate 1, two additional depths are completed.
+- bestmove does not appear before stop.
+- The last completed PV preserves a valid mate.
+- After stop, exactly one legal mating move is emitted.
+
+PASS criterion:
+  Certainty of mate does not replace the external termination command.
+
+FAIL criterion:
+  The engine terminates upon finding mate, stops deepening, publishes bestmove
+  before stop, or the final move does not produce the announced mate.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. It can find mate at depth 1, but terminates immediately.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* The FEN position was accepted correctly.
+* “go limits depth 1 infinite” was reported.
+* At depth 1, score mate 1 was reported.
+* The reported PV was g6h5.
+* g6h5 is a legal move that produces checkmate.
+* The first depth to find mate was m = 1.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* Depths m + 1 and m + 2, corresponding to depth 2 and depth 3, were not
+  completed.
+* The search terminated immediately after finding mate.
+* “bestmove g6h5” was emitted before stop was received.
+* Mate detection and execution were correct.
+* Mate was detected correctly, but the residual depth 1 ceiling prevented the
+  further deepening required by Infinite.
+* Therefore, the engine solved the position correctly but did not keep the
+  search active until an external termination command.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-D08 — Discarding an interrupted iteration
+Test 16 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Adversarial control of the boundary between completed result and partial work.
+  Adversarial nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that stop during an iteration neither commits partial information nor
+  destroys the last completed depth.
+
+FEN position:
+
+  r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10
+
+UCI sequence:
+
+  ucinewgame
+  position fen r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10
+  go infinite
+  [wait for depth 3]
+  [record info depth 3]
+  [keep search running for 200 ms]
+  [send stop during depth 4]
+
+Position state:
+- White to move.
+- Legal, non-terminal middlegame.
+- Legal moves: 46.
+- The root provides sufficient branching to interrupt depth 4.
+
+Expected result:
+- Let k be the last completed depth when stop is received; k is at least 3.
+- The interrupted k + 1 iteration is neither reported nor committed as complete.
+- The first move of the depth k PV matches the final bestmove.
+- Exactly one legal bestmove is emitted after stop.
+- Diagnostics or the harness make it possible to verify that k + 1 was
+  discarded.
+
+PASS criterion:
+  The interruption preserves the last completed result intact and discards the
+  subsequent partial work.
+
+FAIL criterion:
+  Incomplete depth k + 1 is published, its data are mixed with depth k, the
+  confirmed result is lost, or bestmove is missing, duplicated, or illegal.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. go infinite terminates at depth 1 and does not allow a later
+  iteration to be interrupted from stdin.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* The FEN position was accepted correctly.
+* “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and reported.
+* seldepth 22, score cp 9, and PV c3d5 were obtained.
+* Seldepth 22 corresponds to internal tactical exploration, not 22 completed
+  principal deepening iterations.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* “bestmove c3d5” was emitted without stop having been received.
+* c3d5 is a legal move and matches the first move of the complete depth 1 PV.
+* Consistency of the only committed result was preserved.
+* However, depth 3 was not reached and stop could not be sent during depth 4.
+* There was no later interrupted iteration whose discard could be verified.
+* The search terminated automatically before the controller could intervene.
+* Therefore, the baseline does not allow safe discard of a partial iteration
+  during go infinite to be verified or executed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+5. BLOCK 3 — STOP, SAFE INTERRUPTION, AND BESTMOVE
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-S03 — stop during an extensive quiescence search
+Test 19 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Extreme cooperative-interruption control inside quiescence.
+  Extreme nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that the stop signal is also checked inside quiescence search, not
+  only in the main loop or alpha-beta.
+
+FEN position:
+
+  r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+
+UCI sequence:
+
+  ucinewgame
+  position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+  go infinite
+  [wait for depth 1]
+  [record info depth 1]
+  [keep search running for 20 ms]
+  [mark t_stop and send stop]
+  [wait for bestmove]
+
+Position state:
+- White to move.
+- Tactical, legal, non-terminal position.
+- Legal moves: 48.
+- The depth 2 exploration is dominated by quiescence nodes.
+
+Expected result:
+- Diagnostics or the harness confirm that stop was observed in quiescence.
+- The interrupted depth 2 iteration is not reported as complete.
+- The complete depth 1 result is preserved.
+- Bestmove matches the first move of its PV.
+- Latency between stop and bestmove does not exceed 1000 ms.
+
+PASS criterion:
+  Quiescence search abandons work cooperatively and preserves the last completed
+  result without exceeding the response limit.
+
+FAIL criterion:
+  Quiescence ignores stop, the response is delayed, partial data are committed,
+  depth 1 is lost, bestmove is inconsistent, or the process hangs.
+
+Control note:
+  If depth 2 finishes before stop is observed or the harness does not confirm
+  the quiescence phase, the attempt is repeated at a later depth.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. The synchronous search cannot receive stop during quiescence,
+  and go infinite terminates automatically at depth 1.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* The FEN position was accepted correctly.
+* “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and reported.
+* seldepth 32, score cp 31, 24,186 nodes, and PV d5e6 a6e2 c3e2 e7e6 were
+  obtained.
+* “main nodes 0 quiescence nodes 24186” was reported.
+* All 24,186 nodes belonged to quiescence search.
+* 3374 check nodes and 20,804 stand-pat nodes were recorded.
+* Seldepth 32 represents internal tactical exploration, not thirty-two
+  completed principal-deepening iterations.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* “bestmove d5e6” was emitted before stop was received.
+* d5e6 is a legal move and matches the first move of the PV.
+* Stop was processed after bestmove and produced the diagnostic
+  “no active asynchronous search”.
+* The depth 2 iteration was neither started nor interrupted.
+* Cooperative stop checking inside quiescence could not be verified, nor could
+  latency between stop and bestmove be measured.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-S04 — immediate stop after go infinite
+Test 20 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Adversarial control of the lower search-time boundary.
+  Adversarial nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that a stop received immediately after go infinite does not produce a
+  hang, omitted response, or bestmove 0000 at a legal root.
+
+UCI sequence:
+
+  ucinewgame
+  position startpos
+  go infinite
+  [send stop immediately]
+  [wait for bestmove]
+  [observe output for 300 ms]
+
+Position state:
+- White to move.
+- Legal initial position with 20 legal moves.
+- The root permits selection of a fallback move if no iteration completes.
+
+Expected result:
+- Stop is processed even if no completed iteration exists yet.
+- Exactly one legal bestmove different from 0000 is emitted.
+- If a completed iteration exists, bestmove comes from it.
+- If none exists, bestmove comes from a legal fallback selection.
+- Latency between stop and bestmove does not exceed 1000 ms.
+- No additional response appears during the following 300 ms.
+
+PASS criterion:
+  The engine responds uniquely, legally, and within the bound even when the
+  interruption command arrives at the very start of the search.
+
+FAIL criterion:
+  The engine hangs, omits bestmove, returns 0000 or an illegal move, emits more
+  than one response, or exceeds the maximum latency.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. The synchronous loop completes depth 1 and emits bestmove
+  before reading the stop already pending on stdin.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* The initial position was accepted correctly.
+* “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and reported.
+* seldepth 1, score cp 44, 20 nodes, and PV b1c3 were obtained.
+* The search recorded time 0 ms and ended before stop could interrupt it.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* “bestmove b1c3” was emitted before stop was processed.
+* b1c3 is a legal move, different from 0000, and matches the first move of the
+  PV.
+* Stop was processed after bestmove and produced the diagnostic
+  “no active asynchronous search”.
+* No second bestmove line appeared and the process did not hang.
+* Legal fallback selection before depth 1 could not be verified, nor could
+  response latency to an active interruption be measured.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+6. BLOCK 4 — UCI INFORMATION, DEPTH, SCORE, AND PV
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-I03 — Arithmetic consistency of nps
+Test 27 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Numerical consistency control among nodes, time, and nps.
+  Normal nature; development exposure; regression relationship.
+
+Technical objective:
+  Confirm that nps is calculated from the nodes and time values contained in
+  the same info line, including the convention used when time is zero.
+
+FEN position:
+
+  r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+
+UCI sequence:
+
+  ucinewgame
+  position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+  go depth 3
+  [record nodes, time, and nps from each info depth line]
+  [calculate expected nps for each line]
+  [wait for bestmove]
+
+Position state:
+- White to move.
+- Tactical, legal, non-terminal position with 48 legal moves.
+- Its quiescence volume permits observable timing measurements.
+
+Expected result:
+- Each complete depth 1, 2, and 3 line contains nodes, time, and nps.
+- For each line:
+
+      nps = floor(1000 × nodes / max(time, 1))
+
+- Nodes, time, and nps are non-negative integers.
+- A time equal to zero uses divisor 1 and does not produce division by zero.
+- The search terminates automatically and emits a single legal bestmove.
+
+PASS criterion:
+  Every nps value exactly matches the established arithmetic relationship for
+  the nodes and time reported on its own line.
+
+FAIL criterion:
+  A field is missing, nps uses data from another iteration, the relationship is
+  not satisfied, a negative value appears, or time 0 produces invalid output.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected PASS. The version calculates nps through integer division and uses
+  max(time, 1) as the effective divisor.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED PASS.
+
+Evidence:
+* “go limits depth 3” was reported.
+* The depth 1, 2, and 3 lines included nodes, time, and nps.
+* For depth 1, nodes 24186, time 149, and nps 162322 were reported:
+
+      floor(24186 × 1000 / 149) = 162322
+
+* For depth 2, nodes 52000, time 320, and nps 162500 were reported:
+
+      floor(52000 × 1000 / 320) = 162500
+
+* For depth 3, nodes 104579, time 642, and nps 162895 were reported:
+
+      floor(104579 × 1000 / 642) = 162895
+
+* All three nps values matched the expected formula exactly.
+* Nodes, time, and nps were non-negative integers on every line.
+* No line had time 0; substitution of the divisor by 1 did not need to be
+  activated in this execution.
+* “iterative deepening completed 3 of 3 iterations” was reported.
+* Exactly one “bestmove e2a6” line was emitted.
+* e2a6 is a legal move and matches the first move of the depth 3 PV.
+* The expected correct baseline behavior is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-I05 — Full legality of the principal variation
+Test 29 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Regression control of the PV as a reproducible legal sequence.
+  Normal nature; development exposure; regression relationship.
+
+Technical objective:
+  Confirm that every reported PV can be replayed in full from its corresponding
+  root and belongs to the iteration that announces it.
+
+UCI sequence:
+
+  ucinewgame
+  position startpos moves e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6
+  go depth 4
+  [record the complete PV from each info depth 1, 2, 3, and 4 line]
+  [replay each PV from the root position]
+  [wait for bestmove]
+
+Position state:
+- White to move after a legal opening sequence.
+- Legal, non-terminal position with 43 legal moves.
+- The root permits PV changes between iterations without imposing a fixed line.
+
+Expected result:
+- Every info depth 1, 2, 3, and 4 line contains a non-empty PV.
+- Each PV can be replayed from the root without any illegal move.
+- The side to move alternates correctly after every PV move.
+- A quiescence extension may make the PV longer than depth.
+- Equality of first move or length across depths is not required.
+- The search terminates automatically and emits a single legal bestmove.
+
+PASS criterion:
+  All four PVs are complete legal sequences from their respective iterations,
+  and none contains a move originating from another root.
+
+FAIL criterion:
+  A PV is missing, a move is illegal when replayed, turn order breaks, the line
+  belongs to another position, or the final response is illegal.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected PASS. FixedDepth preserves a legal PV for every completed iteration.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED PASS.
+
+Evidence:
+* The opening sequence was accepted correctly.
+* “go limits depth 4” was reported.
+* All four completed iterations included a non-empty PV.
+* The depth 1 PV was:
+
+      f1c4
+
+* The depth 2 PV was:
+
+      f1c4 b8c6
+
+* The depth 3 PV was:
+
+      c1e3 e7e5 d4f3
+
+* The depth 4 PV was:
+
+      c1g5 b8c6 f1c4 c8g4
+
+* Every PV could be replayed in full from the root position.
+* All moves were legal and the side to move alternated correctly.
+* Changes in the first move between iterations are valid and do not indicate
+  mixing between positions.
+* “iterative deepening completed 4 of 4 iterations” was reported.
+* Exactly one “bestmove c1g5” line was emitted.
+* c1g5 is a legal move and matches the first move of the depth 4 PV.
+* The expected correct baseline behavior is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+7. BLOCK 5 — CONCURRENCY, SUCCESSIVE SEARCHES, AND STATE
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-C01 — isready during an active Infinite search
+Test 33 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Primary control of concurrent UCI-input availability.
+  Normal nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that isready is processed while go infinite remains active, that
+  readyok arrives with bounded latency, and that the search continues
+  afterwards.
+
+UCI sequence:
+
+  uci
+  isready
+  ucinewgame
+  position startpos
+  go infinite
+  [wait for depth 3 and record k = 3]
+  [mark t_ready and send isready]
+  [wait for readyok]
+  [wait for a completed depth greater than k]
+  [mark t_stop and send stop]
+  [wait for bestmove]
+
+Position state:
+- White to move.
+- Legal initial position with 20 legal moves.
+- The root is not terminal and does not satisfy any draw rule.
+
+Expected result:
+- The isready sent during the search receives exactly one readyok.
+- Latency between isready and readyok does not exceed 1000 ms.
+- Readyok neither produces bestmove nor alters the active position.
+- After readyok, at least one depth greater than k is completed.
+- bestmove does not appear before stop.
+- Stop produces exactly one legal bestmove within 1000 ms.
+
+PASS criterion:
+  UCI input remains available, readyok does not interrupt the search, and the
+  same go continues deepening until stop is received.
+
+FAIL criterion:
+  Readyok is missing or late, isready stops or restarts the search, bestmove
+  appears before stop, no later deepening occurs, or the engine hangs.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. go infinite ends at depth 1 before the same thread reads
+  isready again; readyok cannot be observed during an active search.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* The initial position was accepted correctly.
+* “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and reported.
+* The complete line included score cp 44 and PV b1c3.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* “bestmove b1c3” was emitted before isready was received.
+* b1c3 is a legal move and matches the first move of the PV.
+* Depth 3 was not reached and isready could not be sent during an active
+  search.
+* The later isready received exactly one readyok.
+* That readyok confirms engine availability after the search, but does not
+  demonstrate concurrent processing during calculation.
+* A completed iteration after readyok could not be verified.
+* The later stop found the search already terminated.
+* It was reported that no asynchronous search was active.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-C03 — Isolation of two successive Infinite searches
+Test 35 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Output-ownership control between two consecutive searches.
+  Normal nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that two successive go infinite commands have independent states and
+  outputs, with no late information or bestmove attributed to another root.
+
+Execution A:
+
+  ucinewgame
+  position startpos moves e2e4
+  go infinite
+  [wait for depth 3]
+  [mark t_stop and send stop]
+  [wait for bestmove A]
+
+Execution B, without sending ucinewgame between them:
+
+  position fen r7/8/8/8/8/8/2k5/K1N5 w - - 0 1
+  go infinite
+  [wait for depth 3]
+  [mark t_stop and send stop]
+  [wait for bestmove B]
+  [observe output for 300 ms]
+
+Position states:
+- In A, Black is to move in a legal, non-terminal position.
+- In B, White is in check and the only legal move is c1a2.
+- The roots, sides to move, and move sets are different.
+
+Expected result:
+- Each go starts its own deepening sequence from depth 1.
+- Each go produces exactly one bestmove after its own stop.
+- Bestmove A is legal for A; bestmove B is exactly c1a2.
+- After bestmove A, no information belonging to A appears.
+- B's PV, score, nodes, and time belong exclusively to B.
+- After bestmove B, no additional response appears.
+
+PASS criterion:
+  The two searches form closed, independent intervals, and every output can be
+  attributed unambiguously to the go and root that originated it.
+
+FAIL criterion:
+  Output crosses intervals, depth does not restart, B returns a move other than
+  c1a2, an additional bestmove appears, or either search hangs.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. Both Infinite commands end at depth 1 and emit bestmove before
+  their respective stop commands, so they do not satisfy the required cycle.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* Position A was accepted correctly.
+* In A, “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and reported.
+* A's complete line included score cp 1 and PV b8c6.
+* “bestmove b8c6” was emitted before A's stop was received.
+* b8c6 is a legal move for root A.
+* A's stop found the search already terminated.
+* Position B was accepted without sending ucinewgame between executions.
+* In B, “go limits depth 1 infinite” was reported again.
+* Search B began its information at depth 1 with its own counters.
+* B's complete line included score cp -229 and PV c1a2.
+* Exactly one “bestmove c1a2” line was emitted.
+* c1a2 is the only legal move at root B.
+* No information from A was observed after search B began.
+* These data confirm correct root replacement and basic separation of results.
+* Neither search reached depth 3 or remained active until its own stop.
+* Both bestmove lines were emitted before the corresponding stop commands.
+* Therefore, isolation between two Infinite searches actually stopped through
+  stop, and retirement of concurrent work, could not be verified.
+* Both stop commands reported that no asynchronous search was active.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+8. BLOCK 6 — FINITE MODES AND METAMORPHIC EQUIVALENCES
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-F02 — MoveTime budget and autonomous termination
+Test 42 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Time regression control of MoveTime mode.
+  Normal nature; development exposure; regression relationship.
+
+Technical objective:
+  Confirm that go movetime preserves its soft/hard limits and terminates by
+  time even when the search is executed by the new worker.
+
+UCI sequence:
+
+  ucinewgame
+  position startpos moves e2e4 e7e5 g1f3 b8c6 f1b5 a7a6
+  [mark t_go and send go movetime 400]
+  [record limits, last completed iteration, and termination cause]
+  [wait for bestmove and mark t_bestmove]
+  [observe output for 300 ms]
+
+Position state:
+- White to move after a legal opening sequence.
+- Legal, non-terminal position.
+- The root does not satisfy any draw rule.
+
+Expected effective mode:
+  MoveTime.
+
+Expected budget:
+
+  hardlimit = 400 ms
+  softlimit = 340 ms
+
+Expected result:
+- Movetime, not depth 1, acts as the finite termination cause.
+- Diagnostics make it possible to verify softlimit = 340 ms and
+  hardlimit = 400 ms.
+- The search terminates automatically without receiving stop.
+- The last complete info line contains score and a non-empty legal PV.
+- Bestmove matches the first move of that PV.
+- Exactly one legal bestmove is emitted and no late output appears.
+- External latency t_bestmove - t_go does not exceed 1000 ms.
+
+PASS criterion:
+  MoveTime preserves the 400/340 ms budget, terminates by time, and closes its
+  worker with one coherent response within the external margin.
+
+FAIL criterion:
+  Depth 1 is applied, the budget changes, the search waits for stop, hangs,
+  exceeds 1000 ms, loses the last PV, or emits an invalid response.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected PASS. Inherited management calculates floor(0.85 × movetime) and
+  terminates automatically by time control.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED PASS.
+
+Evidence:
+* The specified position was accepted correctly.
+* “go limits depth 64 movetime 400 softlimit 340 hardlimit 400” was reported.
+* The effective time budget was softlimit = 340 ms and hardlimit = 400 ms.
+* Movetime, not depth 1, acted as the finite termination cause.
+* Depth 1, 2, 3, and 4 were completed and reported in order.
+* The last completed iteration recorded depth 4, seldepth 16, score cp 76,
+  nodes 9785, time 60, nps 163083, and PV b5c6 d7c6 f3e5 g8f6.
+* “hard time limit reached” was reported.
+* The iteration corresponding to depth 5 remained incomplete and was
+  discarded.
+* “time control soft 340 hard 400 elapsed 400” was reported.
+* “iterative deepening completed 4 of 64 iterations” was reported.
+* The search terminated automatically without receiving stop.
+* Exactly one “bestmove b5c6” line was emitted.
+* b5c6 is a legal move and matches the first move of the last completed PV.
+* The reported time was 400 ms, within the 1000 ms external margin.
+* No search information appeared during the following 300 ms.
+* The expected correct baseline behavior is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-F04 — Equivalence between FixedDepth and stopped Infinite
+Test 44 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Adversarial equivalence control between search modes.
+  Adversarial nature; development exposure; metamorphic relationship.
+
+Technical objective:
+  Confirm that the committed result from go infinite stopped during iteration
+  N + 1 is the same semantic result as go depth N.
+
+Execution A — finite reference:
+
+  ucinewgame
+  position startpos moves e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6
+  go depth 4
+  [record the complete info depth 4 line and bestmove A]
+  [wait for bestmove A]
+
+Execution B — Infinite transformation:
+
+  ucinewgame
+  position startpos moves e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6
+  go infinite
+  [wait for and record the complete info depth 4 line]
+  [send stop during depth 5]
+  [wait for bestmove B]
+  [observe output for 300 ms]
+
+Position state:
+- White to move after a legal opening sequence.
+- Legal, non-terminal position with 43 legal moves.
+- The depth 5 iteration provides a window for targeting stop.
+
+Expected result:
+- A completes exactly depth 1 through 4 and terminates without stop.
+- B completes depth 1 through 4, does not emit bestmove before stop, and
+  discards depth 5.
+- A's and B's depth 4 lines have the same seldepth, score type and value, and
+  the same legal PV.
+- Equality of time, nps, or cumulative nodes is not required.
+- Bestmove A and bestmove B match the first move of the common PV.
+- Each execution emits exactly one bestmove line.
+- After bestmove B, no additional search information appears.
+
+Control note:
+  If depth 5 finishes before stop is observed, the controller repeats the
+  comparison using the next depth without grading the first attempt.
+
+PASS criterion:
+  FixedDepth and stopped Infinite commit the same complete result for the same
+  depth and exclude all later partial data.
+
+FAIL criterion:
+  Infinite terminates on its own, fails to reach the reference depth, commits
+  partial depth 5, changes score or PV, or bestmove does not come from the
+  common PV.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. go infinite preserves depth 1 and terminates before it can
+  form the result equivalent to go depth 4 or receive an active stop.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED AND CONFIRMED FAIL.
+
+Evidence:
+* The same position was accepted correctly in both executions.
+* Execution A reported “go limits depth 4”.
+* A completed and reported depth 1, 2, 3, and 4 in order.
+* A's last iteration recorded depth 4, seldepth 23, score cp 61,
+  nodes 174740, time 1136, nps 153820, and PV c1g5 b8c6 f1c4 c8g4.
+* “iterative deepening completed 4 of 4 iterations” was reported.
+* A terminated automatically and emitted exactly one “bestmove c1g5” line.
+* c1g5 is a legal move and matches the first move of the depth 4 PV.
+* Execution B reported “go limits depth 1 infinite”.
+* B completed and reported only the depth 1 iteration.
+* That iteration recorded seldepth 5, score cp 112, nodes 64, and PV f1c4.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* B emitted “bestmove f1c4” before receiving stop.
+* Depths 2, 3, and 4 were neither reached nor reported.
+* The controller could not send stop during depth 5 or obtain an Infinite
+  depth 4 result comparable with execution A.
+* The later stop found the search already terminated.
+* The engine reported that no asynchronous search was active.
+* Equivalence between FixedDepth and stopped Infinite could not be verified.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+9. BLOCK 7 — EXTREME, ADVERSARIAL, AND INTERFACE CASES
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-A05 — valid UCI burst without intermediate waiting
+Test 53 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Adversarial control of concurrent input and causal ordering.
+  Adversarial nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that an isready-stop-isready burst sent during Infinite is processed
+  without blocking, loss, duplication, or later contamination.
+
+UCI sequence:
+
+  uci
+  isready
+  ucinewgame
+  position startpos
+  [mark t_go and send go infinite]
+  [transmit in one burst: isready, stop, isready]
+  [record t_ready1, t_stop, and t_ready2 during transmission]
+  [wait for two readyok lines and bestmove A]
+  [observe output for 300 ms]
+  position startpos moves e2e4
+  go depth 2
+  [record info depth 1 and 2]
+  [wait for bestmove B]
+  isready
+  [wait for readyok]
+
+Position states:
+- A uses startpos, with White to move and 20 legal moves.
+- B uses the position after e2e4, with Black to move and 20 legal moves.
+- The three burst lines are written without waiting for any response.
+- No ucinewgame is sent between A and B, exposing any residual stop signal.
+
+Expected result:
+- A does not emit bestmove before the recorded stop instant.
+- The two burst queries receive exactly two readyok lines.
+- Each readyok arrives within 1000 ms of its own isready.
+- A emits exactly one legal bestmove after stop and within 1000 ms.
+- No relative ordering is required between the second readyok and bestmove A.
+- B completes depth 1 and 2, terminates without stop, and emits its own legal bestmove.
+- A's stop signal does not affect B and no output crosses between intervals.
+- The final isready receives a third readyok.
+
+PASS criterion:
+  The burst preserves all responses, stop's causal order, and the independence
+  of the subsequent finite search.
+
+FAIL criterion:
+  Bestmove A precedes stop, a readyok is missing or duplicated, a latency exceeds
+  the limit, B is interrupted, output crosses between intervals, or the process hangs.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. Go blocks input processing, ends Infinite at depth 1, and emits
+  bestmove before processing the first line of the burst.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED FAIL CONFIRMED.
+
+Evidence:
+* The process responded correctly to uci and isready with uciok and readyok,
+  respectively.
+* The initial position in phase A was accepted correctly.
+* “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and reported.
+* The complete line recorded seldepth 1, score cp 44, nodes 20,
+  time 0, nps 20000, and PV b1c3.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* Exactly one “bestmove b1c3” line was emitted.
+* b1c3 is legal and matches the first move of the PV.
+* Bestmove appeared before the first isready and before stop.
+* The two isready commands in the burst received exactly two readyok lines.
+* Both readyok responses were emitted after the search had ended and therefore
+  did not demonstrate concurrent availability.
+* Stop found the search already terminated.
+* It was reported that no asynchronous search was active.
+* The required causal order between stop and bestmove A could not be verified.
+* The concurrent burst latencies could not be measured either.
+* Phase B began directly with “position startpos moves e2e4”, without sending
+  ucinewgame between the two searches.
+* The new position was accepted correctly, with Black to move.
+* “go limits depth 2” was reported.
+* B completed and reported exactly depth 1 and depth 2, in order.
+* The final iteration recorded seldepth 7, score cp -43, nodes 149, and
+  PV b8c6 b1c3.
+* “iterative deepening completed 2 of 2 iterations” was reported.
+* Exactly one “bestmove b8c6” line was emitted.
+* b8c6 is legal and matches the first move of the final PV.
+* A's stop signal did not affect finite search B.
+* The final isready received exactly one readyok line.
+* No blocking, duplication, or output crossing between phases was observed.
+* The later reuse was correct, but it does not compensate for the primary
+  failure of concurrent burst processing.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-A07 — start, stop, and root change in Myracle
+Test 55 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Functional control of successive searches through a real interface.
+  Normal nature; development exposure; individual relationship.
+
+Technical objective:
+  Confirm that Myracle controls two successive Infinite analyses from different
+  roots without freezing, premature response, or output leakage.
+
+Preparation:
+
+  [record the exact Myracle version]
+  [start the GUI in a new process]
+  [register the PHILOCHESS Release build under test as a UCI engine]
+  [open the analysis panel and Debug view or an equivalent trace]
+  [insert a UCI recorder if the view does not preserve both directions]
+
+Procedure A:
+
+  [load startpos]
+  [activate Infinite analysis]
+  [wait for complete info depth 3 and a legal PV]
+  [stop analysis from Myracle]
+  [wait for bestmove A]
+
+Procedure B:
+
+  [set the position after e2e4]
+  [activate Infinite analysis again]
+  [wait for complete info depth 3 and a legal PV for Black]
+  [stop analysis from Myracle]
+  [wait for bestmove B]
+  [observe output for 500 ms]
+
+Position states:
+- A uses startpos, with White to move and 20 legal moves.
+- B uses startpos after e2e4, with Black to move and 20 legal moves.
+
+Expected result:
+- The trace contains two distinct go infinite intervals.
+- Each interval reaches depth 3 without emitting bestmove before its stop.
+- Each stop action transmits a stop while the corresponding search is still active.
+- Each stop receives exactly one legal bestmove within 1000 ms.
+- The PVs of A and B are legal for their respective roots and sides to move.
+- After the new position, no information belonging to A appears.
+- The interface remains responsive during both searches and after B.
+- No residual output appears during the final 500 ms.
+
+PASS criterion:
+  Myracle controls both cycles and the trace confirms one-to-one correspondence,
+  clean root replacement, and responses after each stop.
+
+FAIL criterion:
+  A search ends before stop, a response is missing or duplicated, information
+  crosses roots, a PV is illegal, or the interface stops responding.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected FAIL. Each go infinite ends at depth 1 and emits bestmove before
+  Myracle can stop an active worker.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Interface used:
+  Myracle.
+
+Observed result:
+  EXPECTED FAIL CONFIRMED.
+
+Evidence:
+* PHILOCHESS was recognized and executed correctly as a UCI engine in Myracle.
+* The interface remained responsive during both phases.
+
+Phase A — initial position:
+* The initial position was loaded correctly, with White to move.
+* Myracle started Infinite analysis.
+* “go limits depth 1 infinite” was reported.
+* Only the depth 1 iteration was completed and displayed.
+* The output recorded score cp 44, nodes 20, and move b1c3.
+* Myracle represented the move as Nc3 with an arrow on the board.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* Depths 2 and 3 were not reached or reported.
+* The search did not remain active until the stop action.
+
+Phase B — position after e2e4:
+* The move e2e4 was entered correctly.
+* The new root had Black to move.
+* Myracle started a new Infinite analysis from that position.
+* “go limits depth 1 infinite” was reported again.
+* Only the depth 1 iteration was completed and displayed.
+* The output recorded score cp 1, nodes 25, and move b8c6.
+* Myracle represented the move as Nc6 with an arrow on the board.
+* “iterative deepening completed 1 of 1 iterations” was reported.
+* Depths 2 and 3 were not reached or reported.
+* The search likewise did not remain active until the stop action.
+
+* Moves b1c3 and b8c6 are legal for their respective roots.
+* The change of position and side to move was recognized correctly.
+* No A information mixed into phase B was observed in the interface.
+* The interface remained operational and allowed e2e4 to be played and the
+  second analysis to be started.
+* The view used displayed engine output but did not preserve the Myracle-to-engine
+  direction of UCI communication.
+* Therefore the stop commands, bestmove ordering, and their latencies could not
+  be verified directly.
+* Failure to reach depth 3 is sufficient to determine the global result.
+* Both searches ended at depth 1 before Myracle could stop an active worker.
+* The expected baseline failure is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+10. BLOCK 8 — RESERVED TESTS, REGRESSION, AND ACCEPTANCE
+SAMPLE: 2 OF 8 TESTS IN THE BLOCK
+==============================================================================
+
+------------------------------------------------------------------------------
+IASC-R04 — reserved perft and complete move legality
+Test 60 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Reserved regression control of the legal move generator and make/unmake.
+  Extreme nature; reserved exposure; regression relationship.
+
+Technical objective:
+  Confirm that alpha-001 changes do not alter complete legal move generation,
+  reversible state, or the already-established perft results.
+
+Harness procedure:
+
+  [run perft without evaluation or search pruning]
+  [count exact leaf nodes for each indicated root and depth]
+  [repeat each root from a freshly constructed state]
+
+Root A — initial position:
+
+  rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+
+  perft(1) = 20
+  perft(2) = 400
+  perft(3) = 8902
+  perft(4) = 197281
+
+Root B — reserved canonical position 4:
+
+  r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
+
+  perft(1) = 6
+  perft(2) = 264
+  perft(3) = 9467
+  perft(4) = 422333
+
+Root C — reserved canonical position 5:
+
+  rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8
+
+  perft(1) = 44
+  perft(2) = 1486
+  perft(3) = 62379
+  perft(4) = 2103487
+
+Expected result:
+- Every count matches its oracle exactly.
+- No illegal move enters the tree.
+- Every generated move can be made and unmade without altering the root state
+  after its branch is completed.
+- Side to move, castling rights, en-passant square, halfmove clock, and all
+  other relevant reversible state are preserved across each make/unmake.
+- Repeating the same root produces exactly the same counts.
+
+PASS criterion:
+  All twelve counts are exact and no legality or state corruption is detected.
+
+FAIL criterion:
+  Any single count differs, an illegal move appears, make/unmake fails to
+  restore state, or repeating the same root produces a different result.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  Expected PASS. Alpha-001 must not alter the engine's closed legality.
+
+Baseline execution status:
+
+Version executed:
+  PHILOCHESS 0.2-alpha-013 Release.
+
+Observed result:
+  EXPECTED PASS CONFIRMED.
+
+Evidence:
+* The three roots were executed independently.
+* Each root began in a new PHILOCHESS 0.2-alpha-013 Release process.
+* Initial uci and isready commands received uciok and readyok, respectively.
+* Before each series, ucinewgame was used and the corresponding root was
+  explicitly constructed.
+* For each root, perft 1, perft 2, perft 3, and perft 4 were executed
+  consecutively.
+* Without rebuilding or replacing the position, the four perft calculations
+  were then executed a second time on the same root.
+
+* On root A — initial position — the first series produced:
+
+      perft(1) = 20
+      perft(2) = 400
+      perft(3) = 8902
+      perft(4) = 197281
+
+* The second series on root A again produced:
+
+      perft(1) = 20
+      perft(2) = 400
+      perft(3) = 8902
+      perft(4) = 197281
+
+* All eight observed counts for root A matched their oracles exactly and the
+  two series were identical.
+
+* On root B — reserved canonical position 4 — the first series produced:
+
+      perft(1) = 6
+      perft(2) = 264
+      perft(3) = 9467
+      perft(4) = 422333
+
+* The second series on root B again produced:
+
+      perft(1) = 6
+      perft(2) = 264
+      perft(3) = 9467
+      perft(4) = 422333
+
+* All eight observed counts for root B matched their oracles exactly and the
+  two series were identical.
+
+* On root C — reserved canonical position 5 — the first series produced:
+
+      perft(1) = 44
+      perft(2) = 1486
+      perft(3) = 62379
+      perft(4) = 2103487
+
+* The second series on root C again produced:
+
+      perft(1) = 44
+      perft(2) = 1486
+      perft(3) = 62379
+      perft(4) = 2103487
+
+* All eight observed counts for root C matched their oracles exactly and the
+  two series were identical.
+
+* The twelve primary counts matched the twelve established test oracles exactly.
+* The twelve repetitions reproduced exactly the same results, for a total of
+  twenty-four observed counts without discrepancies.
+* No second execution showed any node-count change after the tree of its own
+  root had previously been traversed.
+* Exact repeatability on the same position confirms that move generation and
+  make/unmake leave no observable persistent state corruption between perft runs.
+* Positions containing castling, promotion, and other special conditions in the
+  reserved roots preserved their corresponding canonical counts.
+* No observable regression in legality, complete move generation, or reversible
+  state restoration was detected.
+* The expected correct baseline behavior is confirmed.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+------------------------------------------------------------------------------
+IASC-R08 — cross-regression and final acceptance of alpha-001
+Test 64 of 64
+------------------------------------------------------------------------------
+
+Classification:
+  Reserved cross-cutting acceptance gate for PHILOCHESS 0.3-alpha-001.
+  Adversarial nature; reserved exposure; regression relationship.
+
+Technical objective:
+  Confirm that the final candidate simultaneously satisfies the contracts for
+  Infinite, finite modes, information, concurrency, and inherited regression
+  before PHILOCHESS 0.3-alpha-001 is declared closed.
+
+Acceptance precondition:
+
+  [freeze the exact alpha-001 candidate revision]
+  [execute tests 1–63 without modifying code between results]
+  [confirm 63 PASS out of 63]
+
+Final sequence in a new Release process:
+
+  uci
+  [wait for uciok]
+  isready
+  [wait for readyok]
+  ucinewgame
+
+  position fen rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8
+  go depth 3
+  [wait for info depth 1, 2, and 3]
+  [wait for bestmove A]
+
+  position fen r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
+  go infinite
+  [wait for depth 3]
+  [mark t_ready and send isready]
+  [wait for readyok]
+  [wait for a later complete depth]
+  [mark t_stop and send stop]
+  [wait for bestmove B]
+
+  position startpos
+  go wtime 10000 btime 20000 winc 100 binc 500 movestogo 20
+  [wait for bestmove C]
+
+  [mark t_quit and send quit]
+  [wait for process termination]
+
+Expected result:
+- Tests 1–63 record 63 PASS results and no pending result.
+- Search A terminates automatically at depth 3 with a legal bestmove.
+- Search B processes isready during Infinite, continues deepening, and emits a
+  legal bestmove only after stop.
+- Readyok and stop/bestmove latencies do not exceed 1000 ms.
+- Search C uses softlimit 467 ms and hardlimit 550 ms and terminates without stop.
+- The three intervals produce exactly one bestmove each and do not mix PV,
+  score, counters, or output between roots.
+- Quit terminates the process and all work within 1000 ms.
+- No blocking, illegal moves, duplicated bestmove, residual output, or incorrect
+  termination causes are recorded.
+
+PASS criterion:
+  The 63/63 precondition and the complete final sequence are satisfied. With
+  this PASS, the inventory reaches 64/64 and alpha-001 satisfies its acceptance gate.
+
+FAIL criterion:
+  Any test 1–63 is not PASS, a final phase violates its mode, an illegal or
+  premature response appears, a latency exceeds the limit, output is mixed,
+  or quit does not close the process.
+
+Acceptance rule:
+  IASC-R08 cannot pass by compensation. A previous failure is not neutralized by
+  success in the final sequence; the revision must satisfy all 64/64 tests.
+
+PHILOCHESS 0.2-alpha-013 baseline:
+  NOT APPLICABLE. IASC-R08 is reserved exclusively for the frozen candidate.
+
+Candidate execution status:
+
+Version executed:
+  PHILOCHESS 0.3-alpha-001 Release.
+
+Observed result:
+  PASS.
+
+Evidence:
+* The acceptance precondition was satisfied with 63 PASS out of 63 previous
+  tests on the same candidate revision.
+* The executable correctly identified itself as PHILOCHESS 0.3-alpha-001.
+* The initial isready received exactly one readyok response.
+* The FixedDepth search completed and reported depths 1, 2, and 3 in order.
+* No depth above the requested one was reported.
+* FixedDepth emitted exactly one “bestmove d7c8q” line.
+* In the Infinite phase, depth 3 was reached and reported correctly.
+* The isready sent during Infinite received readyok in 0.956 ms without
+  interrupting or terminating the active search.
+* No bestmove was emitted before readyok.
+* After readyok, Infinite continued deepening and completed depth 4.
+* The complete depth 4 iteration recorded seldepth 28, score cp -471,
+  37233 nodes, and PV
+  c4c5 a3b4 a1b1 b6c5 d2d4 g7h6 d4c5 b4c5 f3d4 f6e4 b1b2 a8a7.
+* The stop sent during the following iteration was observed correctly.
+* The incomplete depth 5 iteration was discarded.
+* Exactly one “bestmove c4c5” line was emitted.
+* c4c5 matches the first move of the retained last complete PV.
+* Observed stop-to-bestmove latency was 4.700 ms.
+* The ClockTime search preserved the inherited time budget:
+  softlimit = 467 ms and hardlimit = 550 ms.
+* ClockTime emitted exactly one “bestmove b1c3” line.
+* The final quit closed the process cleanly and without blocking.
+* Observed quit-to-process-termination latency was 1.671 ms.
+* The SHA-256 of the Release executable was identical before and after the test:
+  C02779555EEDAC110642B2CCD14E8E829C9F1A470F916AF1AB8DD7B800300B90.
+* Therefore, the final candidate simultaneously satisfies the reserved contracts
+  for FixedDepth, Infinite, concurrent isready, stop, preservation of the last
+  complete iteration, ClockTime, and clean process closure.
+* Cross-cutting acceptance of PHILOCHESS 0.3-alpha-001 is confirmed.
+* The complete inventory ends with 64 PASS out of 64 tests.
+
+Design status:
+  VERIFIED.
+
+Status in PHILOCHESS 0.3-alpha-001:
+  PASS.
+
+==============================================================================
+11. VERIFICATION MATRICES
+==============================================================================
+
+Sample coverage matrix (historical results):
+
+Block 1: 2/8
+    IASC-L01
+    IASC-L08
+
+Block 2: 2/8
+    IASC-D07
+    IASC-D08
+
+Block 3: 2/8
+    IASC-S03
+    IASC-S04
+
+Block 4: 2/8
+    IASC-I03
+    IASC-I05
+
+Block 5: 2/8
+    IASC-C01
+    IASC-C03
+
+Block 6: 2/8
+    IASC-F02
+    IASC-F04
+
+Block 7: 2/8
+    IASC-A05
+    IASC-A07
+
+Block 8: 2/8
+    IASC-R04
+    IASC-R08
+
+    Total: 16/64 (25 %)
+
+Selected contracts from the original matrices:
+
+Block 1:
+    IASC-L01  infinite                           Infinite         stop
+    IASC-L08  depth + movetime + infinite        Infinite         stop
+
+Block 2:
+    IASC-D07  continuity after mate                m + 2             stop
+    IASC-D08  discard partial iteration            depth 3+          stop
+
+Block 3:
+    IASC-S03  extensive quiescence      during depth 2        safe abandonment
+    IASC-S04  immediate stop            after go              legal fallback
+
+Block 4:
+    IASC-I03  nps                       depth 3               exact formula
+    IASC-I05  principal variation       depth 4               full legality
+
+Block 5:
+    IASC-C01  active isready            one query             go continues
+    IASC-C03  two successive Infinite   stop / stop           isolation
+
+Block 6:
+    IASC-F02  concurrent MoveTime       movetime 400          budget
+    IASC-F04  equivalent depth          depth / Infinite      same result
+
+Block 7:
+    IASC-A05  UCI burst                 automated console     no loss
+    IASC-A07  Myracle interface         two roots             isolation
+
+Block 8:
+    IASC-R04  perft and legality        three roots           exact counts
+    IASC-R08  final acceptance          complete suite        64/64 PASS
+
+==============================================================================
+12. QUANTITATIVE SUMMARY
+==============================================================================
+
+Representative sample:
+    Verified design tests: 16/16
+    Blocks represented: 8/8
+    Inventory coverage: 16/64 (25%)
+
+PHILOCHESS 0.2-alpha-013 baseline — sample:
+    Applicable tests executed: 15/15
+    Expected and confirmed PASS: 4
+    Expected and confirmed FAIL: 11
+    Not applicable: 1 (IASC-R08)
+
+PHILOCHESS 0.3-alpha-001 candidate — sample:
+    PASS: 16/16
+    FAIL: 0
+
+Historical results of the complete inventory (not just the sample):
+
+    Cumulative PHILOCHESS 0.2-alpha-013 baseline total:
+        Applicable tests executed:                            63 of 63
+        Expected and confirmed PASS:                          26 of 63
+        Expected and confirmed FAIL:                          36 of 63
+        Complete and frozen differential oracle:               1 of 63
+        Blocks with baseline execution:                        8 of 8
+
+    PHILOCHESS 0.3-alpha-001 Release:
+        Tests executed:                                       64 of 64
+        PASS:                                                 64 of 64
+        FAIL:                                                  0 of 64
+        Status:                                          CANDIDATE ACCEPTED
+        Release SHA-256:
+        C02779555EEDAC110642B2CCD14E8E829C9F1A470F916AF1AB8DD7B800300B90
+
+==============================================================================
+13. DESIGN CONCLUSIONS
+==============================================================================
+
+The sample preserves two tests per block and documents both the baseline
+limitations and candidate acceptance.
+The selection covers Infinite, stop, UCI information, concurrency, finite
+modes, interoperability, and reserved regression contracts.
+The sample result of 16/16 PASS does not replace the full inventory’s
+64/64 acceptance gate.
+Cases not reproduced in this edition remain in the complete inventory.
+The selection is documentary, not statistical.
+
+==============================================================================
+END OF REPRESENTATIVE TEST INVENTORY — 16 OF 64 TESTS
+==============================================================================
