@@ -82,6 +82,7 @@ Development will continue with PHILOCHESS 0.3-alpha-004, Zobrist Hashing and Tra
 |---|---|
 | 0.3-alpha-001 | Concurrent UCI infinite-analysis implementation, stop control, and iterative search reporting |
 | 0.3-alpha-002 | Engine modularization, component separation, and explicit interface definition |
+| 0.3-alpha-003 | Implementation of reproducible benchmarks, search profiling, and statistical match analysis |
 
 ## Acknowledgments
 
