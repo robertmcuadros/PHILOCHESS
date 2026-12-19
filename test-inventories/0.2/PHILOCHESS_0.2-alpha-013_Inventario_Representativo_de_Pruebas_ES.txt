@@ -1,0 +1,2198 @@
+==============================================================================
+PHILOCHESS 0.2-alpha-013
+INVENTARIO REPRESENTATIVO DE PRUEBAS
+INTEGRACIÓN DE REGLAS DE TABLAS Y REGRESIÓN CRUZADA
+MUESTRA REPRESENTATIVA — 16 PRUEBAS VERIFICADAS
+==============================================================================
+
+Autor y titular de los derechos de autor: Robert M. Cuadros.
+Copyright © 2026 Robert M. Cuadros. Algunos derechos reservados.
+
+Este documento se distribuye bajo la licencia internacional Creative Commons
+Atribución-NoComercial-SinDerivadas 4.0
+(CC BY-NC-ND 4.0).
+
+Repositorio del proyecto:
+https://github.com/robertmcuadros/PHILOCHESS
+
+Licencia:
+https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es
+
+Fecha del inventario original: 30 de agosto de 2026
+
+Fecha de preparación de la muestra: 19 de diciembre de 2026
+
+Documento de muestra preparado a partir del inventario completo de 64 pruebas
+de PHILOCHESS 0.2-alpha-013. Conserva los identificadores, datos, oráculos y
+criterios PASS/FAIL originales de los dieciséis casos escogidos.
+
+Esta selección representativa no sustituye al inventario completo. Su objetivo
+es cubrir los ocho bloques mediante controles positivos, negativos, casos
+frontera, decisiones estratégicas y regresión cruzada.
+
+El estado VERIFICADA conserva el significado del inventario original: revisión
+del diseño, no certificación de ejecución. Esta publicación no implica una
+nueva ejecución de las pruebas ni una auditoría independiente.
+
+==============================================================================
+1. OBJETIVO Y ALCANCE
+==============================================================================
+
+PHILOCHESS 0.2-alpha-013 — Draw-Rule Integration and Cross-Rule Regression.
+
+Selección por bloque (2 de 8 pruebas en cada bloque):
+
+    Bloque 1 — DRI-P07, DRI-P08
+    Bloque 2 — DRI-R03, DRI-R06
+    Bloque 3 — DRI-F04, DRI-F08
+    Bloque 4 — DRI-H03, DRI-H08
+    Bloque 5 — DRI-U06, DRI-U08
+    Bloque 6 — DRI-S02, DRI-S06
+    Bloque 7 — DRI-D03, DRI-D05
+    Bloque 8 — DRI-X02, DRI-X08
+
+Total: 16/64 (25%).
+
+La base técnica y los oráculos generales se conservan íntegros. Las referencias
+a pruebas no incluidas remiten al inventario completo de 64 pruebas.
+Los números de prueba se conservan sin renumeración.
+
+Fuente reglamentaria principal:
+https://handbook.fide.com/chapter/e012023
+
+==============================================================================
+2. BASE TÉCNICA Y ORÁCULOS
+==============================================================================
+
+2.1 Resultados ya existentes y nuevas condiciones
+
+Los inventarios anteriores ya distinguen, entre otros, los siguientes
+resultados:
+
+    Checkmate
+    Stalemate
+    DeadPosition
+    FiftyMoveDraw
+    ThreefoldRepetition
+
+Alpha-013 debe integrar además:
+
+    FivefoldRepetition
+    SeventyFiveMoveDraw
+
+La representación interna concreta podrá conservar un enum, utilizar una
+estructura de resultado, mantener banderas de causas o emplear otra solución
+equivalente. El inventario no impone una estructura C++ específica. Sí impone
+los resultados funcionales y la información que el clasificador debe ser capaz
+de distinguir.
+
+2.2 Resultados terminales del tablero y precedencia semántica
+
+La precedencia ya protegida por los inventarios anteriores debe conservarse a
+nivel de resultado y diagnóstico:
+
+    1. Checkmate
+    2. Stalemate
+    3. DeadPosition
+    4. Reglas históricas de tablas, cuando ninguna de las anteriores determina
+       la identidad terminal que debe conservarse.
+
+Esta precedencia expresa qué resultado debe conservar PHILOCHESS cuando varias
+condiciones se solapan. No obliga a que todos los detectores se ejecuten en ese
+mismo orden ni con el mismo coste en cada nodo de la búsqueda. La implementación
+podrá utilizar comprobaciones rápidas, filtros, cachés, rutas especializadas u
+otras optimizaciones, siempre que preserve los resultados funcionales y las
+identidades exigidas por el inventario.
+
+Para Checkmate existe además una precedencia reglamentaria explícita en el
+artículo 9.6.2: si la jugada que completa la serie de setenta y cinco jugadas
+produce jaque mate, el jaque mate prevalece.
+
+Para Stalemate y DeadPosition, las pruebas del Bloque 1 conservan la identidad
+terminal ya validada en alpha-009 y alpha-010. Cuando una FEN sintética combina
+uno de esos resultados con un halfmove clock alto, el objetivo es proteger la
+clasificación y el diagnóstico heredados, no afirmar una nueva jerarquía
+reglamentaria entre causas que conducen al mismo resultado de tablas.
+
+DeadPosition en alpha-013 significa una posición que PHILOCHESS puede demostrar
+como muerta dentro del alcance del detector validado en alpha-010. Este
+inventario no exige convertir ese detector en un solucionador universal de
+todas las posiciones muertas posibles. Las optimizaciones futuras podrán
+reducir su coste, pero no deberán suprimir su presencia dentro de la búsqueda.
+
+En particular, PHILOCHESS debe seguir detectando las posiciones muertas que se
+alcancen durante variantes generadas en alpha-beta y búsqueda de quietud. Ese
+contrato se mantiene tanto si la línea analizada parte de una posición
+ventajosa, desventajosa o igualada. Una transición a DeadPosition debe producir
+score 0 dentro del alcance reconocido por el motor.
+
+Un retorno temprano sigue siendo válido cuando conserva correctamente el
+resultado exigido en el contexto correspondiente. Esta libertad de
+implementación no autoriza a retirar DeadPosition de alpha-beta o de
+quiescence; solo permite optimizar la forma en que se determina.
+
+2.3 Umbrales reclamables y automáticos
+
+Para la integración de alpha-013 se distinguen dos familias:
+
+    Repetición de posiciones:
+        occurrenceCount >= 3  -> triple repetición reclamable
+        occurrenceCount >= 5  -> repetición quíntuple automática
+
+    Secuencia sin movimiento de peón ni captura:
+        halfmoveClock >= 100  -> cincuenta jugadas reclamables
+        halfmoveClock >= 150  -> setenta y cinco jugadas automáticas
+
+En la búsqueda de PHILOCHESS, cualquiera de estas condiciones de tablas recibe
+valor neutral:
+
+    score = 0
+
+La diferencia entre reclamable y automática forma parte de la clasificación y
+del diagnóstico, pero no cambia el valor minimax del resultado.
+
+2.4 Especialización dentro de una misma familia
+
+Al alcanzar el umbral superior de una familia, el umbral inferior continúa
+siendo lógicamente verdadero. Sin embargo, alpha-013 debe poder distinguir la
+condición más específica y fuerte para evitar una clasificación diagnóstica
+duplicada dentro de la misma familia:
+
+    occurrenceCount = 5
+        threefoldPredicate = true
+        fivefoldPredicate  = true
+        causa efectiva de la familia = FivefoldRepetition
+
+    halfmoveClock = 150
+        fiftyMovePredicate       = true
+        seventyFiveMovePredicate = true
+        causa efectiva de la familia = SeventyFiveMoveDraw
+
+Esta especialización es una decisión de diseño para la clasificación de
+PHILOCHESS. No se presenta como una precedencia reglamentaria entre artículos,
+sino como la forma de representar sin duplicación el umbral superior que ya
+engloba al inferior dentro de la misma familia.
+
+2.5 Coexistencia entre familias independientes
+
+Las dos familias históricas son independientes. Por ello, una misma posición
+puede cumplir simultáneamente una condición de repetición y una condición de
+halfmove clock.
+
+Cuando esto ocurra y no exista un resultado terminal de tablero de mayor
+precedencia, el clasificador debe conservar ambas causas efectivas. En
+particular:
+
+    ThreefoldRepetition + FiftyMoveDraw
+
+pueden coexistir como dos condiciones reclamables, y:
+
+    FivefoldRepetition + SeventyFiveMoveDraw
+
+pueden coexistir como dos condiciones automáticas.
+
+El artículo 9.6 establece que si una o ambas condiciones automáticas ocurren,
+la partida es tablas. No establece una prioridad entre la repetición quíntuple
+y la regla de las setenta y cinco jugadas. Por tanto, este inventario no fija
+una causa primaria entre esas dos condiciones cuando coinciden.
+
+2.6 Historia necesaria para repetición y estado suficiente para halfmove clock
+
+Una FEN aislada no contiene apariciones anteriores de una posición. Por ello:
+
+    position fen <FEN>
+
+crea un historial de repetición con una sola aparición de P0, aunque el
+halfmove clock sea 100 o 150.
+
+En cambio, una secuencia:
+
+    position fen <FEN> moves <secuencia>
+
+permite reconstruir las apariciones necesarias para la triple o quíntuple
+repetición y, al mismo tiempo, actualizar el halfmove clock.
+
+2.7 Alcance del primer bloque
+
+Las ocho pruebas del bloque utilizan una sonda controlada del clasificador. Los
+oráculos observan, según corresponda:
+
+    inCheck
+    legalMoveCount
+    occurrenceCount
+    halfmoveClock
+    threefoldPredicate
+    fivefoldPredicate
+    fiftyMovePredicate
+    seventyFiveMovePredicate
+    resultado terminal del tablero
+    causa o causas efectivas de tablas
+    score local
+
+Los nombres anteriores son conceptuales. El arnés real podrá utilizar otros
+nombres siempre que permita comprobar los mismos hechos.
+
+2.8 Convención de identificadores del bloque 1
+
+Los identificadores del primer bloque siguen el patrón:
+
+    DRI-Pnn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- P significa Precedence, clasificación y coexistencia;
+- nn representa el número correlativo de dos dígitos.
+
+2.9 Identidad heredada de alpha-012
+
+Alpha-013 conserva exactamente el concepto de identidad validado en
+PHILOCHESS 0.2-alpha-012:
+
+    piece placement
+    + side to move
+    + castling rights
+    + effective legal en passant
+
+Los campos halfmove clock y fullmove number no forman parte de la identidad de
+repetición.
+
+La extensión de tres a cinco apariciones no autoriza a simplificar esta clave.
+Una posición visualmente idéntica puede ser distinta si cambian los derechos
+de enroque o si existe una captura al paso legal y efectiva.
+
+2.10 Umbrales de la familia de repetición
+
+Para alpha-013 se establece el siguiente contrato:
+
+    occurrenceCount = 1  -> no repetición reclamable
+    occurrenceCount = 2  -> no repetición reclamable
+    occurrenceCount = 3  -> ThreefoldRepetition reclamable
+    occurrenceCount = 4  -> ThreefoldRepetition reclamable
+    occurrenceCount >= 5 -> FivefoldRepetition automática
+
+A partir de cinco apariciones:
+
+    threefoldPredicate = true
+    fivefoldPredicate  = true
+
+pero la causa efectiva de la familia se especializa como:
+
+    FivefoldRepetition
+
+ThreefoldRepetition no se registra como una segunda causa efectiva
+independiente del mismo fenómeno.
+
+2.11 Aparición actual y conteo
+
+P0 designa la posición inicial antes del primer movimiento comunicado. La
+posición después del primer movimiento es ply 1, y así sucesivamente.
+
+La posición actual forma parte del historial y debe contarse exactamente una
+vez.
+
+Las apariciones pueden estar separadas por otras posiciones. No se exige que
+sean consecutivas.
+
+2.12 Aislamiento respecto de las reglas de 50 y 75 jugadas
+
+Todas las pruebas del segundo bloque mantienen:
+
+    halfmoveClock < 100
+
+en la raíz resultante. De este modo, la regla de las cincuenta jugadas y la
+regla de las setenta y cinco jugadas quedan deliberadamente fuera del oráculo
+y no pueden interferir con la familia de repetición.
+
+2.13 Alcance del segundo bloque
+
+Los oráculos observan, según corresponda:
+
+    historyPositionCount
+    occurrenceCount
+    threefoldPredicate
+    fivefoldPredicate
+    causa efectiva de repetición
+    FEN final
+    identidad conceptual de cada aparición relevante
+    score local de tablas cuando se alcanza el umbral
+
+2.14 Convención de identificadores del bloque 2
+
+Los identificadores del segundo bloque siguen el patrón:
+
+    DRI-Rnn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- R significa Repetition;
+- nn representa el número correlativo de dos dígitos.
+
+2.15 Semántica del halfmove clock para el Bloque 3
+
+El halfmove clock registra la cantidad de plies consecutivos transcurridos
+desde el último movimiento de peón o captura. Para la integración de
+alpha-013, el tercer bloque protege los límites exactos:
+
+    halfmoveClock = 99          -> ninguna regla del contador
+    halfmoveClock = 100         -> FiftyMoveDraw reclamable
+    100 < halfmoveClock < 150   -> FiftyMoveDraw reclamable
+    halfmoveClock = 150         -> SeventyFiveMoveDraw automática
+    halfmoveClock > 150         -> SeventyFiveMoveDraw automática en entradas
+                                   sintéticas de robustez
+
+En el umbral superior continúan siendo verdaderos ambos predicados:
+
+    fiftyMovePredicate       = true
+    seventyFiveMovePredicate = true
+
+pero la causa efectiva de la familia se especializa como:
+
+    SeventyFiveMoveDraw
+
+2.16 Transiciones y reinicios del contador
+
+Una jugada que no sea movimiento de peón ni captura incrementa el halfmove
+clock en una unidad.
+
+Un movimiento de peón o una captura reinician el contador a:
+
+    halfmoveClock = 0
+
+El reinicio se aplica a la posición resultante de la jugada. Por tanto, una
+jugada de peón o una captura realizada cuando el contador previo vale 149 no
+produce SeventyFiveMoveDraw: el estado actual pasa a tener contador 0.
+
+Las pruebas de reinicio reconstruyen el estado actual mediante:
+
+    position fen <FEN> moves <jugada>
+
+y no evalúan el derecho reclamable que hubiera podido ejercerse en la posición
+anterior antes de efectuar la jugada.
+
+2.17 Excepción reglamentaria de jaque mate en el umbral 150
+
+El artículo 9.6.2 establece expresamente que, si la última jugada de la serie
+de setenta y cinco jugadas produce jaque mate, el jaque mate prevalece.
+
+El Bloque 1 ya protege esta precedencia mediante una FEN sintética con
+halfmoveClock 150. El Bloque 3 añade una transición dinámica:
+
+    149 -> jugada tranquila -> 150 + Checkmate
+
+para comprobar que el incremento real del contador no convierta el mate en
+SeventyFiveMoveDraw.
+
+2.18 Aislamiento respecto de la repetición y alcance del tercer bloque
+
+Las pruebas del tercer bloque utilizan FEN aisladas o secuencias de una sola
+jugada cuya posición resultante no repite la posición inicial. En los casos
+dinámicos:
+
+    historyPositionCount = 2
+    occurrenceCount de la raíz = 1
+
+De este modo, ThreefoldRepetition y FivefoldRepetition quedan fuera del
+oráculo.
+
+Los oráculos observan, según corresponda:
+
+    halfmoveClock
+    fiftyMovePredicate
+    seventyFiveMovePredicate
+    causa efectiva del contador
+    resultado terminal del tablero
+    historyPositionCount
+    occurrenceCount
+    FEN final
+    score local
+
+2.19 Convención de identificadores del bloque 3
+
+Los identificadores del tercer bloque siguen el patrón:
+
+    DRI-Fnn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- F identifica la familia Fifty/Seventy-Five Move;
+- nn representa el número correlativo de dos dígitos.
+
+2.20 Dos historiales sincronizados por la misma secuencia
+
+Alpha-013 mantiene dos formas de estado histórico que se actualizan con cada
+movimiento comunicado:
+
+    historial cronológico de posiciones
+    halfmove clock
+
+El historial de posiciones permite determinar occurrenceCount mediante la
+identidad reglamentaria ya definida. El halfmove clock registra los plies
+consecutivos desde el último movimiento de peón o captura.
+
+Ambos estados se derivan de la misma secuencia de movimientos, pero conservan
+funciones distintas. Ninguno sustituye al otro y los predicados de tablas se
+calculan sobre la posición actual.
+
+2.21 Coexistencia mixta entre condiciones reclamables y automáticas
+
+La independencia entre familias también debe conservarse cuando una condición
+es reclamable y la otra automática. En particular:
+
+    FivefoldRepetition + FiftyMoveDraw
+    ThreefoldRepetition + SeventyFiveMoveDraw
+
+son combinaciones válidas de causas efectivas cuando sus respectivos
+predicados coinciden en el mismo nodo.
+
+La especialización dentro de cada familia se mantiene sin borrar la causa
+efectiva perteneciente a la otra familia.
+
+2.22 El estado actual no hereda predicados de una posición anterior
+
+La detección de repetición se refiere siempre a la posición actual. Si una
+posición P ha aparecido tres o cuatro veces y la jugada siguiente conduce a una
+posición Q que solo aparece una vez, occurrenceCount de Q debe ser 1.
+
+De forma análoga, un valor alto del halfmove clock no queda fijado como una
+bandera permanente. Un movimiento de peón o una captura actualizan el contador
+de la posición resultante a 0.
+
+Por tanto, el clasificador debe derivar sus predicados del estado actual y no
+arrastrar una causa detectada en un nodo anterior.
+
+2.23 Reinicios irreversibles y nuevo historial relevante de repetición
+
+Un movimiento de peón o una captura no elimina la cronología reconstruida por
+el comando UCI, pero sí crea una frontera irreversible respecto de la posición
+anterior. Después del reinicio, las posiciones nuevas deben continuar
+incorporándose normalmente al historial y pueden alcanzar por sí mismas la
+triple o la quíntuple repetición.
+
+El oráculo conserva historyPositionCount como número total de posiciones
+reconstruidas y calcula occurrenceCount únicamente sobre las identidades
+reglamentariamente iguales a la raíz actual.
+
+2.24 Doble avance de peón, reinicio y en passant efectivo
+
+Un doble avance de peón produce simultáneamente dos efectos relevantes:
+
+    halfmoveClock = 0
+    posible casilla en passant
+
+La casilla en passant solo forma parte de la identidad de repetición cuando
+existe una captura al paso legal y efectiva. Si la única captura aparente es
+ilegal porque expone al propio rey, effectiveEnPassantSquare se normaliza a
+"-" y la posición puede ser idéntica a apariciones posteriores sin derecho al
+paso.
+
+2.25 Oráculos del cuarto bloque
+
+Los oráculos observan, según corresponda:
+
+    historyPositionCount
+    occurrenceCount
+    halfmoveClock
+    threefoldPredicate
+    fivefoldPredicate
+    fiftyMovePredicate
+    seventyFiveMovePredicate
+    causa o causas efectivas
+    effectiveEnPassantSquare
+    FEN final
+    score local
+
+2.26 Convención de identificadores del bloque 4
+
+Los identificadores del cuarto bloque siguen el patrón:
+
+    DRI-Hnn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- H significa Histories;
+- nn representa el número correlativo de dos dígitos.
+
+2.27 Separación UCI entre diagnóstico y respuesta de jugada
+
+Los diagnósticos de tablas de PHILOCHESS se transmiten mediante:
+
+    info string <texto>
+
+La respuesta operativa que comunica una jugada al cliente UCI se transmite
+exclusivamente mediante:
+
+    bestmove <movimiento>
+
+Por tanto, un diagnóstico de tablas no sustituye, modifica ni imita la línea
+bestmove. La GUI puede distinguir ambos tipos de salida por el primer token de
+la línea.
+
+Cuando la posición raíz tiene jugadas legales, PHILOCHESS debe conservar una
+respuesta:
+
+    bestmove <jugada legal>
+
+aunque la raíz reciba score 0 por una regla de tablas.
+
+La forma:
+
+    bestmove 0000
+
+queda reservada para posiciones sin jugadas legales, como jaque mate o
+ahogado.
+
+2.28 Diagnósticos exactos de tablas en la raíz
+
+Los cinco textos definidos para alpha-013 son:
+
+    info string PHILOCHESS: automatic draw detected - dead position
+    info string PHILOCHESS: claimable draw detected - threefold repetition
+    info string PHILOCHESS: automatic draw detected - fivefold repetition
+    info string PHILOCHESS: claimable draw detected - fifty-move rule
+    info string PHILOCHESS: automatic draw detected - seventy-five-move rule
+
+Cada diagnóstico es informativo. No constituye una jugada ni introduce una
+orden UCI adicional para declarar el resultado de la partida.
+
+2.29 Emisión por comando go y especialización diagnóstica
+
+Un diagnóstico aplicable a la raíz debe aparecer exactamente una vez durante
+cada comando go. La profundización iterativa no debe repetirlo en cada
+iteración.
+
+Si se ejecuta otro comando go sobre la misma posición, comienza una nueva
+invocación y el diagnóstico correspondiente debe volver a emitirse exactamente
+una vez.
+
+Dentro de una misma familia se conserva la especialización ya definida:
+
+    FivefoldRepetition
+        -> no emitir además el diagnóstico de ThreefoldRepetition
+
+    SeventyFiveMoveDraw
+        -> no emitir además el diagnóstico de FiftyMoveDraw
+
+2.30 Coexistencia de diagnósticos entre familias independientes
+
+Cuando dos causas efectivas pertenecientes a familias independientes coinciden
+en la raíz, PHILOCHESS debe poder comunicar ambas.
+
+Cada causa efectiva produce su propio info string exactamente una vez durante
+el comando go. No se exige un orden relativo entre esos mensajes, pero todos
+los diagnósticos aplicables deben aparecer antes de la línea bestmove.
+
+Los umbrales inferiores especializados dentro de cada familia no generan
+mensajes adicionales.
+
+2.31 Diagnóstico de raíz y ausencia en nodos internos
+
+Los mensajes definidos en 2.28 describen el estado de la posición raíz recibida
+por el comando go.
+
+Una condición de tablas descubierta únicamente en una posición descendiente
+de la búsqueda conserva su efecto sobre el score, pero no debe producir uno de
+estos diagnósticos de raíz.
+
+El ahogado tampoco utiliza ninguno de los cinco mensajes anteriores. Como no
+existen jugadas legales, su respuesta UCI conserva:
+
+    bestmove 0000
+
+2.32 Oráculos del quinto bloque
+
+Los oráculos observan, según corresponda:
+
+    clasificación efectiva de la raíz
+    score de tablas
+    texto exacto de info string
+    cantidad de emisiones por comando go
+    ausencia de diagnósticos especializados inferiores
+    presencia de diagnósticos coexistentes
+    legalidad de bestmove
+    bestmove != 0000 cuando existen jugadas legales
+    bestmove 0000 cuando no existen jugadas legales
+    ausencia de diagnóstico de raíz cuando la tabla solo aparece en un hijo
+
+2.33 Convención de identificadores del bloque 5
+
+Los identificadores del quinto bloque siguen el patrón:
+
+    DRI-Unn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- U significa UCI;
+- nn representa el número correlativo de dos dígitos.
+
+
+2.34 Convenciones de ejecución dentro de la búsqueda
+
+Las pruebas del sexto bloque utilizan instrumentación interna para garantizar
+la visita del nodo objetivo y observar el estado exacto en el que se aplica la
+regla.
+
+Los nodos objetivo de alpha-beta se comprueban con profundidad restante
+positiva cuando la prueba representa una transición normal dentro del árbol.
+Las entradas directas a alpha-beta y quiescence se utilizan cuando el objetivo
+es comprobar la clasificación local de un estado que ya satisface un umbral
+automático.
+
+La raíz comunicada mediante UCI continúa formando parte del historial
+permanente exactamente una vez. Las posiciones creadas después de la raíz se
+incorporan únicamente a la variante activa y deben retirarse al deshacer los
+movimientos.
+
+2.35 Orden local de las comprobaciones terminales
+
+En un nodo de alpha-beta o quiescence, una regla de tablas reconocida debe
+determinar el valor del nodo antes de que una evaluación estática, un stand pat
+o una expansión posterior pueda sustituir el resultado reglamentario.
+
+Para las posiciones cubiertas por este bloque:
+
+    DeadPosition          -> score 0
+    ThreefoldRepetition   -> score 0
+    FivefoldRepetition    -> score 0
+    FiftyMoveDraw         -> score 0
+    SeventyFiveMoveDraw   -> score 0
+
+La especialización y coexistencia definidas en 2.4 y 2.5 se conservan también
+dentro de la búsqueda.
+
+2.36 Umbrales automáticos y sondas de entrada directa
+
+PHILOCHESS trata ThreefoldRepetition y FiftyMoveDraw como tablas para la
+búsqueda desde sus umbrales reclamables. Por ello, una variante ordinaria que
+alcance la tercera aparición o halfmoveClock 100 devuelve score 0 y no continúa
+hasta producir por primera vez una quinta aparición o halfmoveClock 150.
+
+En consecuencia, las pruebas internas de FivefoldRepetition y
+SeventyFiveMoveDraw no simulan una continuidad que la propia búsqueda habría
+detenido antes. El arnés construye un estado válido que ya contiene el umbral
+superior y llama directamente a alpha-beta o quiescence. Así se verifica que
+esas funciones reconocen correctamente el estado recibido y aplican la
+especialización correspondiente.
+
+2.37 Restauración después de retornos terminales
+
+Todo retorno anticipado por una regla de tablas debe conservar el equilibrio de
+make/unmake y restaurar exactamente:
+
+    tablero
+    bando al turno
+    derechos de enroque
+    estado de en passant
+    halfmove clock
+    fullmove number
+    profundidad de la variante activa
+
+El historial UCI permanente no puede modificarse durante la exploración.
+
+2.38 Oráculos del sexto bloque
+
+Los oráculos observan, según corresponda:
+
+    punto de entrada: alpha-beta o quiescence
+    profundidad restante
+    historyPositionCount
+    combinedOccurrenceCount
+    halfmoveClock
+    causa o causas efectivas
+    DeadPosition
+    score local
+    staticEvalCallsAtTarget
+    standPatEvalCallsAtTarget
+    childExpansionCallsAtTarget
+    quiescenceCallsFromTarget
+    temporaryPathDepth
+    equilibrio makeMove/unmakeMove
+    FEN exacta del nodo objetivo
+
+2.39 Convención de identificadores del bloque 6
+
+Los identificadores del sexto bloque siguen el patrón:
+
+    DRI-Snn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- S significa Search;
+- nn representa el número correlativo de dos dígitos.
+
+2.40 Árbol estratégico controlado y candidateScore
+
+Las pruebas del séptimo bloque observan el valor ya propagado hasta la
+perspectiva del bando al turno en la raíz:
+
+    candidateScore > 0  -> resultado favorable al bando de la raíz
+    candidateScore = 0  -> resultado neutral
+    candidateScore < 0  -> resultado desfavorable al bando de la raíz
+
+Las ramas de tablas obtienen candidateScore = 0 exclusivamente a partir de la
+regla correspondiente. Cuando una alternativa no repetitiva utiliza un valor
+controlado, ese valor se inyecta en la hoja instrumentada para aislar la
+comparación estratégica de cambios futuros en PST, movilidad u otros términos
+de evaluación.
+
+Los valores controlados no constituyen una afirmación sobre la evaluación
+objetiva de la posición. Su función es fijar un oráculo numérico estable para
+comprobar la relación entre una tabla exacta y una alternativa superior o
+inferior.
+
+2.41 Propagación del cero y orden estratégico
+
+Cada regla de tablas integrada devuelve exactamente:
+
+    score = 0
+
+Negamax puede invertir el signo en cada nivel, pero:
+
+    -0 = 0
+
+Por tanto, el valor neutral debe conservarse desde alpha-beta o quiescence
+hasta la raíz, con independencia de la cantidad de niveles atravesados.
+
+La comparación ordinaria que protege este bloque es:
+
+    score positivo > tablas = 0 > score negativo
+
+Cuando dos ramas distintas reciben 0, ambas son mejores jugadas válidas para el
+oráculo. La causa reglamentaria de cada una sigue siendo distinguible, pero no
+se introduce una bonificación o penalización oculta por el tipo de tablas.
+
+2.42 Regresiones prácticas contra Shallow Blue 2.0.0
+
+Dos pruebas utilizan posiciones de la primera partida de validación práctica de
+PHILOCHESS 0.2-alpha-012 contra Shallow Blue 2.0.0.
+
+En el primer episodio, después de 50...Re1+, la rama:
+
+    51.Kd5? Rd1+
+
+completa la tercera aparición de la posición ya vista después de 47...Rd1+ y
+49...Rd1+, por lo que debe recibir score 0. En la partida PHILOCHESS jugó
+51.Kd4, registrada como +1.14 a profundidad 10.
+
+En el segundo episodio, después de 74...Ka7, la jugada:
+
+    75.Qc5+?
+
+completa inmediatamente la tercera aparición de la posición alcanzada después
+de 71.Qc5+ y 73.Qc5+. PHILOCHESS jugó 75.Qe7+, registrada como +2.07 a
+profundidad 9.
+
+Para aislar la decisión estratégica, el arnés utiliza +114 y +207 como valores
+controlados de referencia de las alternativas históricas. Esos números
+proceden del PGN original y no se presentan como evaluaciones objetivas ni como
+scores que futuras versiones deban reproducir fuera de esta sonda.
+
+2.43 Umbrales automáticos en la comparación estratégica
+
+FivefoldRepetition y SeventyFiveMoveDraw conservan exactamente el mismo valor
+minimax 0 que las condiciones reclamables. La clasificación automática no debe
+convertirse en una preferencia artificial a favor o en contra de la rama.
+
+Cuando ambos umbrales automáticos coexisten en un mismo nodo, el nodo continúa
+teniendo un único valor numérico:
+
+    score = 0
+
+aunque el clasificador conserve las dos causas efectivas independientes.
+
+2.44 Equivalencia entre causas distintas con score 0
+
+Una rama puede alcanzar DeadPosition y otra FiftyMoveDraw, ThreefoldRepetition
+o cualquier otra causa integrada. Si ambas producen candidateScore 0 y ninguna
+alternativa obtiene un valor superior, el inventario no exige un bestmove
+único.
+
+Sí exige:
+
+    rootScore = 0
+    bestmove pertenece al conjunto de candidatos con score 0
+
+La política general de ordenamiento puede decidir cuál de las ramas
+equivalentes aparece primero sin constituir un fallo.
+
+2.45 Oráculos y convención de identificadores del bloque 7
+
+Los oráculos observan, según corresponda:
+
+    causa terminal de cada rama
+    score local del nodo de tablas
+    candidateScore propagado a la raíz
+    rootScore
+    bestmove dentro del conjunto de candidatos instrumentados
+    cantidad de negaciones negamax atravesadas
+    occurrenceCount combinado
+    halfmoveClock
+    equilibrio makeMove/unmakeMove
+    FEN exacta de los nodos históricos o terminales
+
+Los identificadores del séptimo bloque siguen el patrón:
+
+    DRI-Dnn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- D significa Decision;
+- nn representa el número correlativo de dos dígitos.
+
+2.46 Reemplazo completo de estado mediante un nuevo comando position
+
+Cada comando UCI position define un nuevo estado permanente de partida para el
+motor. El tablero, los contadores FEN, el historial cronológico utilizado para
+repetición y cualquier causa efectiva asociada a la posición anterior deben
+ser sustituidos por los datos reconstruidos desde el nuevo comando.
+
+En particular, una raíz que ya haya alcanzado ThreefoldRepetition o
+FivefoldRepetition no puede incrementar el occurrenceCount de una posición
+cargada después mediante otro comando position.
+
+2.47 Aislamiento de ramas después de retornos tempranos
+
+Una rama que termina anticipadamente por una regla de tablas puede abandonar
+alpha-beta o quiescence antes de la evaluación o expansión normal. Ese retorno
+temprano no modifica el contrato de restauración.
+
+Al explorar una rama hermana deben encontrarse exactamente los valores que
+existían antes de hacer la rama anterior:
+
+    tablero
+    bando al turno
+    derechos de enroque
+    estado de en passant
+    halfmove clock
+    fullmove number
+    profundidad de la variante activa
+    entradas temporales de repetición
+
+Las causas terminales no se almacenan como banderas persistentes que puedan
+contaminar nodos hermanos.
+
+2.48 Alcance temporal de causas y diagnósticos UCI
+
+Las causas efectivas de una raíz pertenecen al estado actual. Los diagnósticos
+info string pertenecen al comando go que examina esa raíz.
+
+Un nuevo comando position reemplaza el estado anterior. Un go posterior debe
+diagnosticar únicamente las causas aplicables a la nueva raíz. La ausencia de
+causas debe producir ausencia de los cinco diagnósticos definidos en 2.28, y
+una causa nueva debe poder emitir su propio diagnóstico aunque la búsqueda
+anterior haya terminado también por tablas.
+
+2.49 Regresión heredada como oráculo de cierre
+
+Los inventarios aprobados de alpha-009, alpha-010, alpha-011 y alpha-012 se
+mantienen como líneas base independientes. El Bloque 8 no redefine sus FEN,
+secuencias ni resultados: exige ejecutar exactamente los corpus heredados y
+obtener los mismos oráculos ya aprobados.
+
+La validación ejecutable final deberá realizar estas regresiones tanto en
+Release como en Debug. Para posiciones muertas se conservan además las diez
+transiciones específicas de búsqueda que acompañan a las 64 posiciones de raíz.
+
+La última prueba amplía el cierre a la batería general conservada en
+alpha-012: movilidad, PST, quietud, profundización iterativa, variante principal,
+gestión del tiempo, ordenamiento, perft, regresión táctica e inventario
+histórico. El objetivo es separar los cambios de reglas de tablas de cualquier
+regresión funcional ajena a ellas.
+
+2.50 Oráculos y convención de identificadores del bloque 8
+
+Los oráculos observan, según corresponda:
+
+    historyPositionCount
+    combinedOccurrenceCount
+    halfmoveClock
+    causa o causas efectivas
+    ausencia de falsos positivos
+    restauración de la variante activa
+    textos diagnósticos por comando go
+    conteos exactos de PASS de inventarios heredados
+    paridad funcional entre Release y Debug
+    conservación de las líneas base no relacionadas con tablas
+
+Los identificadores del octavo bloque siguen el patrón:
+
+    DRI-Xnn
+
+donde:
+
+- DRI significa Draw-Rule Integration;
+- X significa Cross-Regression y casos frontera;
+- nn representa el número correlativo de dos dígitos.
+
+==============================================================================
+3. BLOQUE 1 — CLASIFICACIÓN UNIFICADA, PRECEDENCIA Y COEXISTENCIA
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-P07 — Repetición quíntuple y setenta y cinco jugadas coinciden
+Prueba 7 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo principal de coexistencia entre dos causas automáticas.
+
+Objetivo técnico:
+  Confirmar que una misma raíz pueda alcanzar simultáneamente la quinta
+  aparición y halfmoveClock 150, y que PHILOCHESS conserve las dos causas
+  automáticas sin inventar una precedencia reglamentaria entre ellas.
+
+Comando UCI:
+
+  position fen 7k/7p/8/8/8/8/1N6/7K w - - 134 100 moves
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+
+FEN de la raíz resultante:
+
+  7k/7p/8/8/8/8/1N6/7K w - - 150 108
+
+Historial reconstruido:
+  historyPositionCount = 17
+
+Apariciones de la posición de la raíz:
+  Ply 0, Ply 4, Ply 8, Ply 12 y Ply 16.
+
+Evolución crítica:
+- Halfmove clock inicial: 134.
+- Dieciséis jugadas reversibles posteriores: +16.
+- Halfmove clock final: 150.
+- occurrenceCount final: 5.
+
+Estado de la raíz:
+- Blancas al turno.
+- La posición no es jaque mate, ahogado ni posición muerta.
+- Existen jugadas legales.
+
+Predicados esperados:
+  threefoldPredicate        = true
+  fivefoldPredicate         = true
+  fiftyMovePredicate        = true
+  seventyFiveMovePredicate  = true
+
+Causas efectivas esperadas después de especializar cada familia:
+  FivefoldRepetition  — automática
+  SeventyFiveMoveDraw — automática
+
+Resultado unificado esperado:
+- Resultado: tablas para la búsqueda.
+- Score local: 0.
+- Cantidad de causas efectivas independientes: 2.
+- Prioridad reglamentaria entre FivefoldRepetition y SeventyFiveMoveDraw:
+  ninguna impuesta por este inventario.
+- Pérdida de cualquiera de las dos condiciones automáticas: no.
+
+Criterio PASS:
+  PHILOCHESS reconstruye las cinco apariciones, alcanza halfmoveClock 150,
+  conserva FivefoldRepetition y SeventyFiveMoveDraw como causas automáticas
+  coexistentes y devuelve score 0.
+
+Criterio FAIL:
+  Se pierde una de las dos familias por el orden de evaluación, la quinta
+  aparición o el umbral 150 no se reconocen, se conserva solo el umbral inferior
+  de alguna familia o se inventa una prioridad que borra la otra causa.
+
+Nota:
+  Esta prueba define el caso central de coexistencia de alpha-013. El artículo
+  9.6 dispone que la partida es tablas si ocurre una o ambas condiciones, pero
+  no establece una prioridad entre 9.6.1 y 9.6.2.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-P08 — Segunda aparición y halfmove clock 99: ninguna regla se activa
+Prueba 8 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control negativo combinado inmediatamente por debajo de los umbrales.
+
+Objetivo técnico:
+  Confirmar que el clasificador unificado no produzca tablas cuando la posición
+  se encuentra simultáneamente en la segunda aparición y en halfmoveClock 99.
+
+Comando UCI:
+
+  position fen 7k/7p/8/8/8/8/1N6/7K w - - 95 100 moves
+  b2a4 h8g8 a4b2 g8h8
+
+FEN de la raíz resultante:
+
+  7k/7p/8/8/8/8/1N6/7K w - - 99 102
+
+Historial reconstruido:
+  historyPositionCount = 5
+
+Apariciones de la posición de la raíz:
+  1. Ply 0.
+  2. Ply 4.
+
+Estado de la raíz:
+- Blancas al turno.
+- La posición no es jaque mate, ahogado ni posición muerta.
+- Existen jugadas legales.
+- occurrenceCount = 2.
+- halfmoveClock = 99.
+
+Predicados esperados:
+  threefoldPredicate        = false
+  fivefoldPredicate         = false
+  fiftyMovePredicate        = false
+  seventyFiveMovePredicate  = false
+
+Resultado unificado esperado:
+- Clasificación terminal: None.
+- Causas efectivas de tablas: ninguna.
+- Score 0 impuesto por una regla de tablas: no.
+- Tratamiento normal del nodo: continúa.
+
+Criterio PASS:
+  PHILOCHESS conserva occurrenceCount 2 y halfmoveClock 99, no activa ninguna
+  regla de tablas y permite el tratamiento ordinario del nodo.
+
+Criterio FAIL:
+  La segunda aparición se interpreta como triple repetición, 99 se interpreta
+  como cincuenta jugadas o cualquier combinación de ambos estados produce un
+  falso positivo.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+4. BLOQUE 2 — TRIPLE Y QUÍNTUPLE REPETICIÓN
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-R03 — Quinta aparición exacta: transición a repetición quíntuple
+Prueba 11 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo principal del nuevo umbral automático.
+
+Objetivo técnico:
+  Confirmar que la quinta aparición active exactamente la repetición quíntuple
+  automática y especialice la causa efectiva de la familia.
+
+Comando UCI:
+
+  position startpos moves
+  g1f3 g8f6 f3g1 f6g8
+  g1f3 g8f6 f3g1 f6g8
+  g1f3 g8f6 f3g1 f6g8
+  g1f3 g8f6 f3g1 f6g8
+
+FEN de la raíz resultante:
+
+  rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 16 9
+
+Historial reconstruido:
+
+  historyPositionCount = 17
+
+Apariciones de la posición de la raíz:
+
+  Ply 0, Ply 4, Ply 8, Ply 12 y Ply 16.
+
+Estado de la raíz:
+- Blancas al turno.
+- Posición ordinaria con jugadas legales.
+- occurrenceCount = 5.
+- halfmoveClock = 16.
+
+Predicados esperados:
+
+  threefoldPredicate = true
+  fivefoldPredicate  = true
+
+Causa efectiva esperada de la familia:
+
+  FivefoldRepetition — automática
+
+Resultado esperado:
+- Score local por repetición: 0.
+- ThreefoldRepetition como segunda causa efectiva independiente: no.
+- FivefoldRepetition: sí.
+
+Criterio PASS:
+  PHILOCHESS cuenta exactamente cinco apariciones, activa
+  fivefoldPredicate y clasifica la familia como FivefoldRepetition.
+
+Criterio FAIL:
+  La quinta aparición continúa clasificada únicamente como triple repetición,
+  fivefoldPredicate permanece falso o se generan dos causas efectivas
+  independientes para los umbrales 3 y 5.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-R06 — Cinco tableros visualmente iguales, pero solo cuatro identidades
+           por pérdida del derecho de enroque
+Prueba 14 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control negativo de identidad heredada al aproximarse al umbral automático.
+
+Objetivo técnico:
+  Confirmar que cinco apariciones visuales de la misma colocación no produzcan
+  repetición quíntuple cuando la primera conserva un derecho de enroque que ya
+  no existe en las cuatro apariciones posteriores.
+
+Comando UCI:
+
+  position fen 4k3/8/8/8/8/8/8/4K2R w K - 0 1 moves
+  e1f1 e8f8 f1e1 f8e8
+  e1f1 e8f8 f1e1 f8e8
+  e1f1 e8f8 f1e1 f8e8
+  e1f1 e8f8 f1e1 f8e8
+
+FEN de la raíz resultante:
+
+  4k3/8/8/8/8/8/8/4K2R w - - 16 9
+
+Historial reconstruido:
+
+  historyPositionCount = 17
+
+Apariciones visuales de la colocación final:
+
+  Ply 0, Ply 4, Ply 8, Ply 12 y Ply 16.
+
+Diferencia crítica:
+- Ply 0:  castling rights = K.
+- Ply 4:  castling rights = -.
+- Ply 8:  castling rights = -.
+- Ply 12: castling rights = -.
+- Ply 16: castling rights = -.
+
+Apariciones reglamentariamente idénticas a la raíz actual:
+
+  Ply 4, Ply 8, Ply 12 y Ply 16.
+
+Estado de la raíz:
+- Blancas al turno.
+- occurrenceCount = 4.
+- halfmoveClock = 16.
+
+Predicados esperados:
+
+  threefoldPredicate = true
+  fivefoldPredicate  = false
+
+Causa efectiva esperada de la familia:
+
+  ThreefoldRepetition — reclamable
+
+Resultado esperado:
+- FivefoldRepetition: no.
+- La apariencia visual de Ply 0 no debe contarse como quinta identidad.
+
+Criterio PASS:
+  PHILOCHESS excluye Ply 0 del conteo de la raíz actual, obtiene
+  occurrenceCount 4 y mantiene fivefoldPredicate en falso.
+
+Criterio FAIL:
+  El motor cuenta solo la colocación de piezas, ignora la pérdida del derecho
+  de enroque y produce falsamente occurrenceCount 5 o FivefoldRepetition.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+5. BLOQUE 3 — CINCUENTA Y SETENTA Y CINCO JUGADAS
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-F04 — Jugada tranquila lleva el contador de 149 a 150
+Prueba 20 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo principal del nuevo umbral automático.
+
+Objetivo técnico:
+  Confirmar mediante una transición real que una jugada no de peón y no captura
+  incremente el halfmove clock de 149 a 150 y active exactamente
+  SeventyFiveMoveDraw.
+
+Comando UCI:
+
+  position fen 7k/8/8/8/8/8/4P3/K1R5 w - - 149 100 moves c1c2
+
+FEN de la raíz resultante:
+
+  7k/8/8/8/8/8/2R1P3/K7 b - - 150 100
+
+Historial reconstruido:
+
+  historyPositionCount = 2
+
+Estado de la raíz:
+- Negras al turno.
+- La posición no es jaque mate, ahogado ni posición muerta.
+- Existen jugadas legales.
+- occurrenceCount = 1.
+- halfmoveClock = 150.
+
+Evolución crítica:
+- halfmoveClock inicial: 149.
+- c1c2 es un movimiento de torre sin captura.
+- Incremento esperado: +1.
+- halfmoveClock final: 150.
+- Fullmove number permanece en 100 porque la jugada fue de las blancas.
+
+Predicados esperados:
+
+  fiftyMovePredicate       = true
+  seventyFiveMovePredicate = true
+
+Causa efectiva esperada de la familia:
+
+  SeventyFiveMoveDraw — automática
+
+Resultado esperado:
+- Resultado: tablas para la búsqueda.
+- Score local: 0.
+- FiftyMoveDraw como segunda causa efectiva independiente: no.
+
+Criterio PASS:
+  PHILOCHESS obtiene exactamente halfmoveClock 150, mantiene verdadero el
+  predicado de cincuenta, activa el de setenta y cinco y especializa la causa
+  efectiva como SeventyFiveMoveDraw.
+
+Criterio FAIL:
+  El contador queda en un valor distinto de 150, la regla automática no se
+  activa, el motor conserva solo FiftyMoveDraw o duplica los dos umbrales de
+  la misma familia como causas efectivas independientes.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-F08 — La jugada que lleva de 149 a 150 produce jaque mate
+Prueba 24 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo dinámico de precedencia reglamentaria.
+
+Objetivo técnico:
+  Confirmar que una jugada tranquila que incrementa el halfmove clock de 149 a
+  150 y produce jaque mate conserve Checkmate como resultado, de acuerdo con la
+  excepción expresa del artículo 9.6.2.
+
+Comando UCI:
+
+  position fen 7k/5Q2/6K1/8/8/8/8/8 w - - 149 100 moves f7g7
+
+FEN de la raíz resultante:
+
+  7k/6Q1/6K1/8/8/8/8/8 b - - 150 100
+
+Historial reconstruido:
+
+  historyPositionCount = 2
+
+Evolución crítica:
+- halfmoveClock inicial: 149.
+- f7g7 es un movimiento de dama sin captura.
+- Incremento esperado: +1.
+- halfmoveClock final: 150.
+- Fullmove number permanece en 100 porque la jugada fue de las blancas.
+
+Estado de la raíz:
+- Negras al turno.
+- El rey negro de h8 está en jaque.
+- Jugadas legales: 0.
+- Checkmate: verdadero.
+- occurrenceCount = 1.
+- halfmoveClock = 150.
+
+Condiciones numéricas construidas:
+
+  fiftyMovePredicate       = true
+  seventyFiveMovePredicate = true
+
+Resultado unificado esperado:
+- Clasificación efectiva: Checkmate.
+- Score local: score de mate negativo para el bando al turno, con la convención
+  de distancia utilizada por PHILOCHESS.
+- SeventyFiveMoveDraw no debe sustituir el mate.
+- Retorno como score 0 por la familia del contador: no.
+
+Criterio PASS:
+  PHILOCHESS incrementa correctamente el contador a 150, reconoce el jaque
+  mate producido por f7g7 y conserva Checkmate como resultado efectivo.
+
+Criterio FAIL:
+  La llegada dinámica al umbral 150 transforma el mate en tablas, devuelve
+  score 0 o clasifica la raíz como SeventyFiveMoveDraw en lugar de Checkmate.
+
+Fundamento especial:
+  Esta prueba es la contraparte dinámica de DRI-P01. DRI-P01 protege una FEN
+  terminal ya construida con halfmoveClock 150; DRI-F08 demuestra que la misma
+  precedencia se conserva cuando el umbral se alcanza mediante la última
+  jugada de una secuencia.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+6. BLOQUE 4 — INTERACCIÓN ENTRE HISTORIALES
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-H03 — Cuarta aparición con halfmove clock 150
+Prueba 27 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo de coexistencia entre una causa reclamable y una automática.
+
+Objetivo técnico:
+  Confirmar que occurrenceCount 4 conserve ThreefoldRepetition mientras
+  halfmoveClock 150 active SeventyFiveMoveDraw.
+
+Comando UCI:
+
+  position fen 7k/7p/8/8/8/8/1N6/7K w - - 138 100 moves
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+
+FEN de la raíz resultante:
+
+  7k/7p/8/8/8/8/1N6/7K w - - 150 106
+
+Historial reconstruido:
+
+  historyPositionCount = 13
+
+Apariciones de la posición de la raíz:
+
+  Ply 0, Ply 4, Ply 8 y Ply 12.
+
+Estado de la raíz:
+- Blancas al turno.
+- occurrenceCount = 4.
+- halfmoveClock = 150.
+- La posición no es jaque mate, ahogado ni posición muerta.
+- Existen jugadas legales.
+
+Predicados esperados:
+
+  threefoldPredicate        = true
+  fivefoldPredicate         = false
+  fiftyMovePredicate        = true
+  seventyFiveMovePredicate  = true
+
+Causas efectivas esperadas:
+
+  ThreefoldRepetition — reclamable
+  SeventyFiveMoveDraw — automática
+
+Resultado esperado:
+- Resultado: tablas para la búsqueda.
+- Score local: 0.
+- FiftyMoveDraw como segunda causa efectiva de la misma familia: no.
+- FivefoldRepetition: no.
+
+Criterio PASS:
+  PHILOCHESS conserva ThreefoldRepetition y especializa la familia del contador
+  como SeventyFiveMoveDraw, sin borrar ninguna de las dos familias.
+
+Criterio FAIL:
+  La condición automática del contador elimina indebidamente la repetición
+  reclamable, la cuarta aparición se interpreta como quíntuple o la familia del
+  contador queda clasificada solo como FiftyMoveDraw.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-H08 — Reinicio por doble avance y quinta aparición con en passant inefectivo
+Prueba 32 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control integrado de reinicio, identidad en passant y umbral automático de
+  repetición.
+
+Objetivo técnico:
+  Confirmar que un doble avance de peón realizado con halfmoveClock 149
+  reinicie el contador a 0 y que la casilla al paso creada no diferencie la
+  primera posición posterior cuando la única captura aparente es ilegal por
+  clavada absoluta.
+
+Comando UCI:
+
+  position fen 4r2k/3p4/8/4P3/8/8/N7/4K3 b - - 149 100 moves
+  d7d5
+  a2b4 h8g8 b4a2 g8h8
+  a2b4 h8g8 b4a2 g8h8
+  a2b4 h8g8 b4a2 g8h8
+  a2b4 h8g8 b4a2 g8h8
+
+FEN de la raíz resultante:
+
+  4r2k/8/8/3pP3/8/8/N7/4K3 w - - 16 109
+
+Historial reconstruido:
+
+  historyPositionCount = 18
+
+Estado inmediatamente posterior al reinicio, Ply 1:
+
+  4r2k/8/8/3pP3/8/8/N7/4K3 w - d6 0 101
+
+Comprobación legal especial en Ply 1:
+
+  casilla al paso registrada = d6
+  candidato seudolegal       = e5d6
+  legalEnPassantCapture      = false
+  effectiveEnPassantSquare   = -
+
+Fundamento:
+  El peón blanco de e5 bloquea la columna e entre la torre negra de e8 y el
+  rey blanco de e1. e5d6 abriría esa columna y dejaría al propio rey en jaque.
+
+Apariciones reglamentariamente idénticas a la raíz actual:
+
+  Ply 1, Ply 5, Ply 9, Ply 13 y Ply 17.
+
+Evolución del contador:
+- Ply 0: halfmoveClock = 149.
+- Ply 1: d7d5 reinicia halfmoveClock a 0.
+- Dieciséis jugadas reversibles posteriores: +16.
+- halfmoveClock final: 16.
+
+Estado de la raíz:
+- Blancas al turno.
+- occurrenceCount = 5.
+- halfmoveClock = 16.
+- La posición no es jaque mate, ahogado ni posición muerta.
+- Existen jugadas legales.
+
+Predicados esperados:
+
+  threefoldPredicate        = true
+  fivefoldPredicate         = true
+  fiftyMovePredicate        = false
+  seventyFiveMovePredicate  = false
+
+Causa efectiva esperada:
+
+  FivefoldRepetition — automática
+
+Resultado esperado:
+- Resultado: tablas para la búsqueda.
+- Score local: 0.
+- El Ply 1 cuenta como primera aparición de la raíz actual.
+- FiftyMoveDraw heredada de Ply 0: no.
+
+Criterio PASS:
+  PHILOCHESS reinicia el contador, normaliza d6 como en passant no efectivo,
+  cuenta cinco apariciones reglamentariamente idénticas y reconoce
+  FivefoldRepetition con halfmoveClock 16.
+
+Criterio FAIL:
+  El contador previo permanece activo, d6 se considera efectivo pese a que
+  e5d6 es ilegal, occurrenceCount queda en 4 o no se activa la repetición
+  quíntuple.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+7. BLOQUE 5 — RAÍZ, UCI Y DIAGNÓSTICO DE TABLAS
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-U06 — Dos causas automáticas coexistentes: dos info string y un bestmove
+Prueba 38 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo de coexistencia diagnóstica entre familias independientes.
+
+Objetivo técnico:
+  Confirmar que una raíz que satisface simultáneamente repetición quíntuple y
+  setenta y cinco jugadas comunique ambas causas efectivas mediante dos líneas
+  info string distintas, sin convertir ninguna de ellas en bestmove ni borrar
+  la otra.
+
+Comandos UCI:
+
+  position fen 7k/7p/8/8/8/8/1N6/7K w - - 134 100 moves
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+  b2a4 h8g8 a4b2 g8h8
+
+  go depth 1
+
+FEN de la raíz:
+
+  7k/7p/8/8/8/8/1N6/7K w - - 150 108
+
+Estado de la raíz:
+- occurrenceCount = 5.
+- halfmoveClock = 150.
+- fivefoldPredicate = true.
+- seventyFiveMovePredicate = true.
+- Existen jugadas legales.
+
+Diagnósticos esperados, cada uno exactamente una vez:
+
+  info string PHILOCHESS: automatic draw detected - fivefold repetition
+  info string PHILOCHESS: automatic draw detected - seventy-five-move rule
+
+Orden relativo entre ambos diagnósticos:
+  No se exige.
+
+Diagnósticos inferiores que no deben emitirse:
+
+  info string PHILOCHESS: claimable draw detected - threefold repetition
+  info string PHILOCHESS: claimable draw detected - fifty-move rule
+
+Resultado esperado:
+- Causas efectivas: FivefoldRepetition + SeventyFiveMoveDraw.
+- Score de tablas: 0.
+- Una única línea bestmove al finalizar el go.
+- bestmove: jugada legal y distinta de 0000.
+- Ambos diagnósticos aparecen antes de bestmove.
+
+Criterio PASS:
+  PHILOCHESS emite exactamente los dos diagnósticos automáticos efectivos,
+  cada uno una sola vez, y finaliza con una única respuesta bestmove legal.
+
+Criterio FAIL:
+  Falta una causa, alguna se duplica, aparece un diagnóstico inferior, se
+  impone arbitrariamente una sola familia o alguna línea info string se utiliza
+  como respuesta de jugada.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-U08 — Tabla solo en un hijo: no debe filtrarse un diagnóstico de raíz
+Prueba 40 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control negativo de alcance del diagnóstico UCI.
+
+Objetivo técnico:
+  Confirmar que una posición raíz viva y no empatada no emita un diagnóstico
+  de tablas aunque su única jugada legal conduzca inmediatamente a una posición
+  muerta reconocida dentro de la búsqueda.
+
+Comandos UCI:
+
+  position fen 8/8/8/8/8/8/r1k5/K7 w - - 0 1
+  go depth 1
+
+Estado de la raíz:
+- Blancas al turno.
+- El rey blanco de a1 está en jaque por la torre negra de a2.
+- La posición raíz no es jaque mate, ahogado ni posición muerta.
+- Jugadas legales: exactamente 1.
+- Única jugada legal: a1a2.
+
+Posición después de a1a2:
+
+  8/8/8/8/8/8/K1k5/8 b - - 0 1
+
+Estado del hijo:
+- Composición material: rey contra rey.
+- DeadPosition: verdadero.
+- Score del hijo: 0.
+
+Diagnósticos de 2.28 esperados en la salida del go:
+  Ninguno.
+
+Resultado esperado:
+- La condición DeadPosition del hijo influye en la búsqueda con score 0.
+- No se emite:
+    info string PHILOCHESS: automatic draw detected - dead position
+  porque la raíz no es una posición muerta.
+- bestmove a1a2: sí.
+- bestmove 0000: no.
+
+Criterio PASS:
+  PHILOCHESS mantiene el diagnóstico limitado a la raíz, evalúa correctamente
+  el hijo muerto y responde exactamente con bestmove a1a2 sin emitir el
+  mensaje de dead position.
+
+Criterio FAIL:
+  El diagnóstico del hijo se filtra a la salida UCI de la raíz, el hijo muerto
+  no recibe score 0 o el motor devuelve una respuesta distinta de a1a2.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+8. BLOQUE 6 — ALPHA-BETA Y QUIESCENCE
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-S02 — FivefoldRepetition en entrada directa de alpha-beta
+Prueba 42 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo del umbral automático superior dentro de alpha-beta.
+
+Objetivo técnico:
+  Confirmar que alpha-beta clasifique correctamente un nodo que ya contiene
+  cinco apariciones válidas y especialice la familia como FivefoldRepetition.
+
+Comando UCI de preparación:
+
+  position startpos moves
+  g1f3 g8f6 f3g1 f6g8
+  g1f3 g8f6 f3g1 f6g8
+  g1f3 g8f6 f3g1 f6g8
+  g1f3 g8f6 f3g1 f6g8
+
+FEN del nodo preparado:
+
+  rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 16 9
+
+Historial preparado:
+- historyPositionCount = 17.
+- Apariciones reglamentariamente idénticas:
+  Ply 0, Ply 4, Ply 8, Ply 12 y Ply 16.
+- occurrenceCount = 5.
+- halfmoveClock = 16.
+
+Sonda interna:
+  Invocar alpha-beta directamente sobre el nodo actual con profundidad
+  restante positiva, sin pasar por la clasificación de raíz.
+
+Predicados esperados:
+
+  threefoldPredicate = true
+  fivefoldPredicate  = true
+
+Causa efectiva esperada:
+
+  FivefoldRepetition — automática
+
+Resultado local esperado:
+- alphaBetaScore = 0.
+- ThreefoldRepetition como segunda causa efectiva independiente: no.
+- staticEvalCallsAtTarget = 0.
+- childExpansionCallsAtTarget = 0.
+- quiescenceCallsFromTarget = 0.
+- El nodo actual no se duplica al iniciar la variante temporal.
+
+Criterio PASS:
+  Alpha-beta reconoce la quinta aparición recibida, devuelve 0 y conserva
+  FivefoldRepetition como causa efectiva sin evaluar ni expandir el nodo.
+
+Criterio FAIL:
+  La función reduce el resultado a ThreefoldRepetition, cuenta seis apariciones
+  por duplicar la raíz, no reconoce FivefoldRepetition o realiza trabajo
+  posterior al terminal.
+
+Nota:
+  La entrada directa es deliberada. Una búsqueda ordinaria habría terminado al
+  alcanzar previamente la tercera aparición; esta sonda comprueba la capacidad
+  local de alpha-beta para clasificar un estado ya situado en el umbral
+  automático.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-S06 — Cadena de capturas crea DeadPosition dentro de quiescence
+Prueba 46 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo de transición táctica en quiescence.
+
+Objetivo técnico:
+  Confirmar que quiescence compruebe DeadPosition después de cada captura y
+  detecte el terminal que aparece únicamente después de la segunda captura de
+  una cadena táctica.
+
+FEN de entrada a quiescence:
+
+  8/4k3/4r3/4R3/8/8/8/K7 w - - 0 1
+
+Estado inicial:
+- Blancas al turno.
+- Material: rey y torre contra rey y torre.
+- DeadPosition = false.
+
+Línea táctica instrumentada:
+
+  e5e6  — Rxe6+
+  e7e6  — Kxe6
+
+FEN después de Rxe6+:
+
+  8/4k3/4R3/8/8/8/8/K7 b - - 0 1
+
+Estado intermedio:
+- DeadPosition = false.
+- El rey negro está en jaque.
+- Kxe6 es una captura-evasión legal.
+
+FEN después de Kxe6:
+
+  8/8/4k3/8/8/8/8/K7 w - - 0 2
+
+Estado final:
+- Material: rey contra rey.
+- DeadPosition = true.
+- quiescenceScore del nodo final = 0.
+- staticEvalCallsAtFinal = 0.
+- standPatEvalCallsAtFinal = 0.
+- quiescenceChildCallsAtFinal = 0.
+
+Restauración esperada:
+- Dos operaciones de unmake restauran ambas torres, ambos reyes y el turno
+  inicial.
+- La profundidad temporal vuelve a su valor previo.
+
+Criterio PASS:
+  Quiescence mantiene vivo el nodo intermedio, reconoce DeadPosition después de
+  Kxe6, devuelve 0 antes de stand pat y restaura exactamente la cadena.
+
+Criterio FAIL:
+  El terminal solo se comprueba antes de iniciar quiescence, se calcula stand
+  pat en el nodo muerto, la segunda captura no produce score 0 o el estado no se
+  restaura correctamente.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+9. BLOQUE 7 — DECISIÓN ESTRATÉGICA Y PROPAGACIÓN
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-D03 — Shallow Blue: 51.Kd4 conserva valor positivo frente a repetición
+Prueba 51 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Regresión práctica de decisión a dos plies.
+
+Objetivo técnico:
+  Reproducir el episodio posterior a 50...Re1+ y comprobar que la rama
+  51.Kd5? Rd1+ reciba score 0 por triple repetición, mientras la alternativa
+  histórica 51.Kd4 conserve un candidateScore positivo superior.
+
+Comando UCI de preparación:
+
+  position fen
+  8/5p2/5R2/pk1KP1P1/2p4p/2P4P/2P5/3r4 w - - 1 48 moves
+  d5e4 d1e1 e4d5 e1d1 d5e4 d1e1
+
+FEN de la raíz, después de 50...Re1+:
+
+  8/5p2/5R2/pk2P1P1/2p1K2p/2P4P/2P5/4r3 w - - 7 51
+
+Historial reconstruido:
+- historyPositionCount = 7.
+- La posición posterior a ...Rd1+ aparece dos veces:
+    P0, equivalente a la posición después de 47...Rd1+.
+    Ply 4, equivalente a la posición después de 49...Rd1+.
+- La raíz actual después de ...Re1+ no es todavía triple repetición.
+
+Candidatos instrumentados:
+
+  A) 51.Kd5? Rd1+
+     UCI: e4d5 e1d1
+
+  B) 51.Kd4
+     UCI: e4d4
+
+FEN después de la rama A:
+
+  8/5p2/5R2/pk1KP1P1/2p4p/2P4P/2P5/3r4 w - - 9 52
+
+Oráculo de la rama A:
+- combinedOccurrenceCount = 3.
+- Causa efectiva: ThreefoldRepetition.
+- score local = 0.
+- candidateScore(A) = 0.
+
+Oráculo controlado de la rama B:
+- candidateScore(B) = +114.
+- Referencia PGN: 51.Kd4 {+1.14/10 14.73s}.
+
+Resultado esperado:
+- rootScore = +114.
+- bestmove = e4d4.
+- La tercera aparición situada dos plies por debajo debe propagarse como 0.
+- La rama repetitiva no puede ser preferida frente a +114.
+
+Criterio PASS:
+  PHILOCHESS asigna 0 a 51.Kd5? Rd1+, propaga ese valor hasta la decisión de
+  raíz y selecciona 51.Kd4 por su score controlado superior.
+
+Criterio FAIL:
+  La tercera aparición no se reconoce, el 0 se altera durante la propagación o
+  la rama repetitiva se selecciona frente a +114.
+
+Nota:
+  El valor +114 se congela únicamente como oráculo controlado de esta prueba.
+  No se exige que una búsqueda práctica futura reproduzca exactamente la misma
+  evaluación numérica.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-D05 — DeadPosition como recurso defensivo frente a score negativo
+Prueba 53 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control positivo de tablas superiores a una alternativa desfavorable.
+
+Objetivo técnico:
+  Confirmar que una transición inmediata a DeadPosition sea elegida cuando la
+  única alternativa instrumentada conserva un score negativo.
+
+FEN de la raíz:
+
+  k7/8/8/4r3/4K3/8/8/8 w - - 0 1
+
+Estado de la raíz:
+- Blancas al turno.
+- El rey blanco está en jaque por la torre negra de e5.
+- DeadPosition = false.
+
+Candidatos instrumentados:
+
+  A) e4e5 — Kxe5
+  B) e4d4 — Kd4
+
+FEN después de A:
+
+  k7/8/8/4K3/8/8/8/8 b - - 0 1
+
+Oráculo de A:
+- Material: rey contra rey.
+- DeadPosition = true.
+- candidateScore(A) = 0.
+
+Oráculo controlado de B:
+- candidateScore(B) = -500.
+
+Resultado esperado:
+- rootScore = 0.
+- bestmove = e4e5.
+- 0 > -500.
+
+Criterio PASS:
+  PHILOCHESS utiliza la DeadPosition como recurso de tablas y selecciona Kxe5
+  frente a la alternativa negativa.
+
+Criterio FAIL:
+  La transición muerta no recibe 0, el score negativo supera indebidamente a
+  las tablas o se selecciona e4d4.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+10. BLOQUE 8 — FALSOS POSITIVOS, REGRESIÓN CRUZADA Y CIERRE
+SELECCIÓN: 2 DE 8 PRUEBAS DEL BLOQUE
+==============================================================================
+
+------------------------------------------------------------------------------
+DRI-X02 — Retorno por Threefold no contamina una rama hermana
+Prueba 58 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Control negativo de aislamiento de la variante activa.
+
+Objetivo técnico:
+  Confirmar que una rama que alcanza ThreefoldRepetition y retorna 0 elimine
+  todas sus entradas temporales antes de explorar una rama hermana distinta.
+
+Comando UCI de preparación:
+
+  position fen 7k/7p/8/8/8/8/1N6/7K w - - 0 1 moves
+  b2a4 h8g8 a4b2 g8h8
+
+FEN de la raíz:
+
+  7k/7p/8/8/8/8/1N6/7K w - - 4 3
+
+Estado permanente de la raíz:
+- historyPositionCount = 5.
+- occurrenceCount de la raíz = 2.
+- halfmoveClock = 4.
+
+Orden instrumentado de exploración:
+
+  Rama A:
+    b2a4 h8g8 a4b2 g8h8
+
+  Rama B, después de deshacer completamente A:
+    b2d3
+
+Nodo terminal de la rama A:
+
+  7k/7p/8/8/8/8/1N6/7K w - - 8 5
+
+Oráculo de A:
+- combinedOccurrenceCount = 3.
+- Causa efectiva: ThreefoldRepetition.
+- candidateScore(A) = 0.
+- Retorno temprano antes de evaluación posterior: sí.
+
+FEN después de b2d3 en la rama B:
+
+  7k/7p/8/8/8/3N4/8/7K b - - 5 3
+
+Oráculo de B:
+- historyPositionCount permanente = 5.
+- temporaryPathDepth = 1.
+- combinedOccurrenceCount de la posición actual = 1.
+- halfmoveClock = 5.
+- threefoldPredicate = false.
+- fivefoldPredicate = false.
+- Causas efectivas de tablas: ninguna.
+- Tratamiento ordinario del nodo: continúa.
+
+Criterio PASS:
+  Tras el retorno 0 de A, PHILOCHESS deshace las cuatro entradas de esa rama.
+  B comienza desde la raíz limpia y no hereda ninguna aparición temporal.
+
+Criterio FAIL:
+  B conserva entradas de A, su occurrenceCount supera 1, aparece una repetición
+  inexistente o temporaryPathDepth no vuelve al valor correcto antes de b2d3.
+
+Estado:
+VERIFICADA
+
+------------------------------------------------------------------------------
+DRI-X08 — Regresión de alpha-012 y batería general de cierre de PHILOCHESS 0.2
+Prueba 64 de 64
+------------------------------------------------------------------------------
+
+Clasificación:
+  Regresión cruzada final y puerta de cierre.
+
+Objetivo técnico:
+  Confirmar que alpha-013 conserve las 64 pruebas de triple repetición de
+  alpha-012 y que la integración de todas las reglas de tablas no introduzca
+  regresiones en las líneas base generales que ya acompañaban al cierre de
+  alpha-012.
+
+Corpus obligatorio de repetición:
+
+  PHILOCHESS_0.2-alpha-012_Inventario_de_Pruebas_ES.txt
+
+Comando principal:
+
+  threefoldtest
+
+Conteos heredados que deben conservarse:
+
+  Bloque 1 — Identidad y conteo:                                8/8
+  Bloque 2 — Reconstrucción y gestión del historial UCI:        8/8
+  Bloque 3 — Detección en la raíz y comportamiento UCI:         8/8
+  Bloque 4 — Detección dentro de la búsqueda:                  16/16
+  Bloque 5 — Decisión estratégica y propagación:               16/16
+  Bloque 6 — Falsos positivos, frontera y regresión:            8/8
+                                                               -----
+  Total:                                                       64/64
+
+Oráculo específico de repetición:
+- Se conserva la identidad por colocación, turno, derechos de enroque y
+  en passant legal efectivo.
+- Los contadores FEN permanecen excluidos de la identidad.
+- Se conserva el reemplazo del historial entre comandos position.
+- Se conserva el aislamiento de la variante activa y la restauración después
+  de retornos y cutoffs.
+- La tercera aparición continúa detectándose en raíz, alpha-beta y quiescence.
+- El score 0 continúa propagándose y comparándose estratégicamente.
+- TRR-X08 conserva la regresión práctica contra Zoidberg.
+
+Batería general de cierre que debe conservarse:
+
+  Inventario de movilidad:                                    64/64
+  Pruebas PST:                                                 8/8
+  Pruebas de quietud:                                          4/4
+  Pruebas de profundización iterativa:                         4/4
+  Pruebas de variante principal:                               4/4
+  Pruebas de gestión del tiempo:                               4/4
+  Pruebas de ordenamiento:                                     4/4
+  Perft conocido:                                             24/24
+  Regresión táctica:                                       conservada
+  Inventario histórico:                      45 PASS, 0 FAIL, 9 OPEN, 10 BASELINE
+
+Configuraciones exigidas para la validación ejecutable:
+- Release | x64.
+- Debug   | x64.
+- Cierre normal del ejecutable con código 0.
+
+Resultado esperado:
+- threefoldtest = 64/64 en ambas configuraciones.
+- Ninguna línea base general empeora respecto del estado aprobado en alpha-012.
+- Las nuevas reglas de alpha-013 no alteran generación legal, perft, búsqueda
+  básica, evaluación heredada, PV, gestión del tiempo u ordenamiento fuera de
+  los cambios expresamente definidos por esta versión.
+
+Criterio PASS:
+  La suite de triple repetición obtiene 64/64 en Release y Debug y toda la
+  batería general conserva exactamente sus conteos o estados de línea base.
+
+Criterio FAIL:
+  Cualquier caso de triple repetición heredado falla, aparece un FAIL nuevo en
+  el inventario histórico, disminuye cualquier conteo establecido, cambia el
+  perft conocido, se rompe la regresión táctica o el ejecutable no cierra
+  normalmente.
+
+Estado:
+VERIFICADA
+
+==============================================================================
+11. MATRICES DE COBERTURA DE LA MUESTRA
+==============================================================================
+
+Los valores siguientes son oráculos esperados del diseño original.
+
+------------------------------------------------------------------------------
+11.1 MATRIZ DE VERIFICACIÓN DEL BLOQUE 1
+------------------------------------------------------------------------------
+
+    ID       Estado dominante / causas efectivas             Score esperado
+    --------------------------------------------------------------------------
+    DRI-P07  FivefoldRepetition + SeventyFiveMoveDraw        0
+    DRI-P08  None                                            normal
+
+------------------------------------------------------------------------------
+11.2 MATRIZ DE VERIFICACIÓN DEL BLOQUE 2
+------------------------------------------------------------------------------
+
+    ID        occurrenceCount   Threefold   Fivefold   Causa efectiva
+    --------------------------------------------------------------------------
+    DRI-R03         5             true       true      FivefoldRepetition
+    DRI-R06         4             true       false     ThreefoldRepetition
+
+------------------------------------------------------------------------------
+11.3 MATRIZ DE VERIFICACIÓN DEL BLOQUE 3
+------------------------------------------------------------------------------
+
+    ID        halfmoveClock   Fifty   SeventyFive   Estado / causa efectiva
+    --------------------------------------------------------------------------
+    DRI-F04       150         true       true       SeventyFiveMoveDraw
+    DRI-F08       150         true       true       Checkmate
+
+------------------------------------------------------------------------------
+11.4 MATRIZ DE VERIFICACIÓN DEL BLOQUE 4
+------------------------------------------------------------------------------
+
+    ID       historyCount   occurrenceCount   halfmove   Causa(s) efectiva(s)
+    --------------------------------------------------------------------------
+    DRI-H03       13               4             150     Threefold + SeventyFive
+    DRI-H08       18               5              16     Fivefold
+
+------------------------------------------------------------------------------
+11.5 MATRIZ DE VERIFICACIÓN DEL BLOQUE 5
+------------------------------------------------------------------------------
+
+    ID       Diagnóstico(s) efectivo(s)                       bestmove
+    --------------------------------------------------------------------------
+    DRI-U06  automatic - fivefold + seventy-five              legal, != 0000
+    DRI-U08  ninguno                                          a1a2
+
+------------------------------------------------------------------------------
+11.6 MATRIZ DE VERIFICACIÓN DEL BLOQUE 6
+------------------------------------------------------------------------------
+
+    ID       Entrada       Condición efectiva                     Score
+    --------------------------------------------------------------------------
+    DRI-S02  alpha-beta    FivefoldRepetition                       0
+    DRI-S06  quiescence    DeadPosition                             0
+
+------------------------------------------------------------------------------
+11.7 MATRIZ DE VERIFICACIÓN DEL BLOQUE 7
+------------------------------------------------------------------------------
+
+    ID        Rama de tablas / comparación                     Resultado raíz
+    --------------------------------------------------------------------------
+    DRI-D03   Threefold 0 frente a +114                        +114
+    DRI-D05   DeadPosition 0 frente a -500                     0
+
+------------------------------------------------------------------------------
+11.8 MATRIZ DE VERIFICACIÓN DEL BLOQUE 8
+------------------------------------------------------------------------------
+
+    ID        Control principal                              Oráculo
+    --------------------------------------------------------------------------
+    DRI-X02   Retorno Threefold y rama hermana               sin repetición
+    DRI-X08   Inventario alpha-012 + cierre general          64/64 + baselines
+
+==============================================================================
+12. RESUMEN CUANTITATIVO
+==============================================================================
+
+    Bloque 1: 2/8 pruebas seleccionadas
+    Bloque 2: 2/8 pruebas seleccionadas
+    Bloque 3: 2/8 pruebas seleccionadas
+    Bloque 4: 2/8 pruebas seleccionadas
+    Bloque 5: 2/8 pruebas seleccionadas
+    Bloque 6: 2/8 pruebas seleccionadas
+    Bloque 7: 2/8 pruebas seleccionadas
+    Bloque 8: 2/8 pruebas seleccionadas
+
+    Total: 16/64 (25%)
+    Bloques cubiertos: 8/8
+    Diseños verificados: 16/16
+
+==============================================================================
+13. CONCLUSIONES
+==============================================================================
+
+La muestra conserva el contrato de clasificación unificada de las reglas de
+tablas, la especialización de los umbrales automáticos y la coexistencia de
+causas independientes. Incluye controles de identidad, precedencia del mate,
+interacción entre historiales y ausencia de falsos positivos.
+
+Los casos seleccionados protegen la separación entre diagnóstico UCI y jugada,
+la detección dentro de alpha-beta y quiescence, la comparación estratégica del
+score neutral y el aislamiento entre ramas. La prueba DRI-X08 mantiene el
+oráculo de regresión de alpha-012 y de cierre general en Release y Debug.
+
+El inventario completo conserva los restantes 48 casos y sus criterios. Los
+resultados esperados de esta muestra no constituyen por sí solos resultados de
+ejecución. No se modifican los criterios originales de aceptación.
+
+==============================================================================
+FIN DE LA MUESTRA — 16 PRUEBAS VERIFICADAS
+==============================================================================
