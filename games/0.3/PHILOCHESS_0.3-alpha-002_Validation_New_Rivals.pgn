@@ -1,0 +1,287 @@
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "1"]
+[White "Ranita 2.4"]
+[Black "PHILOCHESS 0.3-alpha-002"]
+[Result "1-0"]
+[TimeControl "900+10"]
+[WhiteElo "1727"]
+[BlackElo "1330"]
+[Time "16:42:43"]
+[ECO "B00"]
+[Opening "Nimzowitsch Defense: Scandinavian Variation"]
+[GameDuration "00:36:02"]
+[PlyCount "112"]
+[Termination "white wins by adjudication"]
+
+1. e4 Nc6 2. d4 d5 3. Bb5 dxe4 4. Bxc6+ bxc6 5. Nc3 Nf6 6. Bg5 Rb8 7. Rb1 Bf5
+8. Nge2 e6 9. O-O h6 10. Bxf6 gxf6 11. Ng3 Rb4 12. d5 cxd5 13. Nxf5 exf5 14. Qxd5 Rg8
+15. Rfd1 Qxd5 16. Nxd5 Be7 17. Nxb4 Bxb4 18. Rd4 Bd6 19. Ra4 a6 20. Rxa6 Ke7 21. a4 f4
+22. Re1 f5 23. Kf1 Rb8 24. b3 f6 25. Ra7 Ke6 26. a5 h5 27. h3 c6 28. a6 Rd8
+29. Rd1 h4 30. Rh7 Ra8 31. Ra1 Be5 32. Ra4 Rd8 33. Rc4 Kd5 34. Rxh4 Rd7 35. Rh8 Ra7
+36. Rd8+ Bd6 37. Ra4 Ke6 38. h4 Be5 39. h5 Ke7 40. Rc8 Kd7 41. Rg8 Ke6 42. h6 f3
+43. gxf3 exf3 44. h7 Rxh7 45. a7 Rd7 46. Ra1 Bxa1 47. Re8+ Kd6 48. a8=Q Rh7 49. Qd8+ Rd7
+50. Qb8+ Kc5 51. b4+ Kc4 52. Qf4+ Kb5 53. Rb8+ Ka6 54. Ra8+ Ra7 55. Rc8 Re7 56. Qc4+ Ka7 1-0
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "2"]
+[White "PHILOCHESS 0.3-alpha-002"]
+[Black "EnkoChess 290818"]
+[Result "0-1"]
+[TimeControl "900+10"]
+[WhiteElo "1330"]
+[BlackElo "1599"]
+[Time "17:19:08"]
+[ECO "A00"]
+[Opening "Van Geet Opening"]
+[GameDuration "00:45:15"]
+[PlyCount "144"]
+[Termination "black wins by checkmate"]
+
+1. Nc3 Nf6 2. Nf3 Nc6 3. d4 e6 4. e4 Bb4 5. Bg5 h6 6. Bxf6 Qxf6 7. e5 Qf5
+8. Bb5 a6 9. Bxc6 dxc6 10. Qd3 Qxd3 11. cxd3 f5 12. Kd2 O-O 13. a3 Be7 14. h4 b6
+15. h5 a5 16. Nh4 Bg5+ 17. Kc2 Rd8 18. Nf3 Ba6 19. b4 c5 20. bxc5 bxc5 21. Na4 cxd4
+22. Nc5 Kf7 23. Rab1 Rd5 24. Nxa6 Rxa6 25. Rb7 Rc6+ 26. Kb3 Be7 27. Kb2 Rc3 28. Nxd4 Rxd3
+29. Nf3 Bxa3+ 30. Kc2 Rd7 31. Rxc7 Rxc7+ 32. Kxd3 Rc5 33. Rd1 Bb2 34. Rb1 Bxe5 35. Nxe5+ Rxe5
+36. f4 Re4 37. g3 g5 38. hxg6+ Kxg6 39. Ra1 a4 40. Rb1 Kh5 41. Rb8 Kg4 42. Rg8+ Kf3
+43. Kc3 a3 44. Kb3 Re3+ 45. Ka2 h5 46. Rg7 Rd3 47. Rg8 Rc3 48. Rg7 Rd3 49. Rg8 Re3
+50. Rg7 Kg2 51. Rg6 Kh3 52. Rg5 Rc3 53. Rg6 Re3 54. Rg5 Rc3 55. Rg6 Rxg3 56. Rxe6 h4
+57. Ra6 Kg4 58. Ra7 h3 59. Rg7+ Kf3 60. Rh7 Kg2 61. Rd7 h2 62. Rh7 h1=Q 63. Rxh1 Kxh1
+64. Kb1 Rg7 65. Ka1 Ra7 66. Ka2 Ra6 67. Kb3 a2 68. Kc4 a1=Q 69. Kd3 Qc1 70. Ke2 Ra3
+71. Kf2 Qc2+ 72. Ke1 Ra1# 0-1
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "3"]
+[White "PHILOCHESS 0.3-alpha-002"]
+[Black "Mint 2.3"]
+[Result "0-1"]
+[TimeControl "900+10"]
+[WhiteElo "1330"]
+[BlackElo "1701"]
+[Time "18:14:13"]
+[ECO "A00"]
+[Opening "Van Geet Opening"]
+[GameDuration "00:41:25"]
+[PlyCount "147"]
+[Termination "black wins by adjudication"]
+
+1. Nc3 d5 2. Nf3 d4 3. Nb5 c5 4. c4 a6 5. Na3 Nf6 6. d3 Nbd7 7. Qa4 e6
+8. e4 dxe3 9. Bxe3 Bd6 10. Nb5 Bb8 11. Be2 Ng4 12. O-O-O Nxe3 13. fxe3 Nb6 14. Nd6+ Kf8
+15. Nxf7 Kxf7 16. Qa5 Nd7 17. Qxd8 Rxd8 18. d4 Kg8 19. dxc5 Rf8 20. b4 a5 21. a3 axb4
+22. axb4 Ra2 23. Rhe1 Ra4 24. Kb2 Ne5 25. Kb3 Ra7 26. h3 Bd7 27. b5 Bc8 28. Ra1 Rxa1
+29. Rxa1 Nd7 30. Kb4 Nf6 31. Bd3 Bd7 32. e4 e5 33. Rd1 Kh8 34. Ra1 Rc8 35. g4 Be8
+36. Ra8 Nd7 37. Bc2 b6 38. Ra6 Rxc5 39. Bd3 Rc8 40. Kc3 Bd6 41. Ra7 Nc5 42. Ng5 Bb8
+43. Re7 Bg6 44. h4 Be8 45. h5 Bd6 46. Nf7+ Bxf7 47. Rxf7 Ra8 48. Bc2 Kg8 49. Rf5 Ra3+
+50. Kd2 Ne6 51. Rf2 Bc5 52. Rh2 Be3+ 53. Ke1 Ra2 54. Re2 Ra1+ 55. Bd1 Bc5 56. Rb2 Nd4
+57. Kd2 Ba3 58. Rb3 Rxd1+ 59. Kxd1 Nxb3 60. Ke2 Kf7 61. Ke3 Bc1+ 62. Kd3 Nc5+ 63. Ke2 h6
+64. Kf3 Kf6 65. Kf2 Nxe4+ 66. Ke2 Kg5 67. Kd3 Nd6 68. Kc2 Be3 69. Kc3 Kxg4 70. Kb3 e4
+71. Kb4 Bc5+ 72. Kc3 e3 73. Kd3 Kf3 74. Kc2 0-1
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "4"]
+[White "Cicada 0.1"]
+[Black "PHILOCHESS 0.3-alpha-002"]
+[Result "1-0"]
+[TimeControl "900+10"]
+[WhiteElo "1435"]
+[BlackElo "1330"]
+[Time "18:59:53"]
+[ECO "B00"]
+[Opening "Nimzowitsch Defense: Scandinavian Variation, Exchange Variation"]
+[GameDuration "00:50:14"]
+[PlyCount "190"]
+[Termination "white wins by adjudication"]
+
+1. e4 Nc6 2. d4 d5 3. exd5 Qxd5 4. Nf3 Bf5 5. Nc3 Qa5 6. d5 O-O-O 7. Bd2 Nb4
+8. Nd4 e6 9. Bb5 Bc5 10. Nxf5 exf5 11. Bd3 Nxd3+ 12. cxd3 Re8+ 13. Kf1 Nf6 14. Qf3 g6
+15. Ne4 Qb6 16. Nxc5 Qxc5 17. Bc3 Qd6 18. Rc1 h6 19. Qg3 f4 20. Qh4 Nxd5 21. Bxh8 Rxh8
+22. Qh3+ Kb8 23. Rd1 c5 24. Kg1 f5 25. Kf1 h5 26. a3 b5 27. Qf3 g5 28. d4 c4
+29. Qe2 Kc7 30. Re1 g4 31. Qe5 Rf8 32. Qg7+ Kb6 33. Re5 Nc7 34. Re7 Rd8 35. Rf7 Qxd4
+36. Qxd4+ Rxd4 37. Ke1 Rd5 38. Rh7 Re5+ 39. Kd1 Ne6 40. Re1 Rd5+ 41. Kc2 Nd4+ 42. Kb1 a5
+43. Rxh5 Rd7 44. Rd1 Kc6 45. h3 g3 46. fxg3 fxg3 47. Rh6+ Kd5 48. Rb6 Kc5 49. Rg6 f4
+50. Rf6 b4 51. Rxf4 bxa3 52. Rg4 axb2 53. Rxg3 a4 54. Kxb2 Rb7+ 55. Ka2 Rf7 56. Rg5+ Rf5
+57. Rxf5+ Nxf5 58. Rd7 c3 59. Ka3 Nd4 60. Rc7+ Nc6 61. Ka2 Kb6 62. Rc8 Kb7 63. Rf8 Kb6
+64. Rf6 Kc5 65. Rf5+ Kc4 66. Rf7 Kc5 67. Ka3 c2 68. Kb2 Nd4 69. Rc7+ Kb5 70. h4 Kb4
+71. h5 a3+ 72. Ka2 Ne2 73. Rxc2 Nd4 74. h6 Nxc2 75. h7 Ne3 76. h8=Q Nc2 77. Kb1 Ne3
+78. Qd4+ Nc4 79. Kc2 Kb5 80. Kc3 Nb6 81. Kb3 a2 82. Qd3+ Kc6 83. Qc3+ Kd6 84. Qg3+ Kc6
+85. Qg6+ Kc5 86. Qc2+ Kd6 87. Qxa2 Nd5 88. Qb2 Ke6 89. Qd4 Nf6 90. Kc4 Kf5 91. Qd6 Ne4
+92. Qd5+ Kf4 93. Qd4 Kf5 94. g4+ Kxg4 95. Qxe4+ Kg5 1-0
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "5"]
+[White "TSCP 1.81"]
+[Black "PHILOCHESS 0.3-alpha-002"]
+[Result "0-1"]
+[TimeControl "900+10"]
+[WhiteElo "1600"]
+[BlackElo "1330"]
+[Time "19:37:19"]
+[ECO "B00"]
+[Opening "Nimzowitsch Defense: Scandinavian Variation, Bogoljubow Variation, Vehre Variation"]
+[GameDuration "00:34:40"]
+[PlyCount "118"]
+[Termination "black wins by adjudication"]
+
+1. e4 Nc6 2. Nc3 Nf6 3. d4 d5 4. e5 Ne4 5. Nxe4 dxe4 6. Bb5 Bd7 7. Bxc6 Bxc6
+8. Ne2 e6 9. O-O Be7 10. Nf4 g5 11. Nh3 O-O 12. c3 f5 13. exf6 Bxf6 14. Qh5 h6
+15. Qxh6 Qd5 16. Qg6+ Bg7 17. Nxg5 Rf6 18. Qh7+ Kf8 19. Qh5 Ke7 20. Be3 Bb5 21. Qh7 Kf8
+22. Rfc1 Rf5 23. Qg6 Kg8 24. Nxe6 Rf7 25. Bf4 Qc6 26. d5 Qxd5 27. Nxc7 Qc5 28. Nxa8 Rxf4
+29. Qe6+ Rf7 30. Rc2 Bd7 31. Qb3 Qc8 32. Nb6 axb6 33. Qxb6 Qc6 34. Qxc6 Bxc6 35. h4 Rd7
+36. Kh2 b5 37. Kh3 Bf6 38. g3 Be5 39. h5 Rh7 40. g4 Bd7 41. Kh4 Rg7 42. Rg1 Be6
+43. Re2 Bf5 44. g5 Bf4 45. g6 Rd7 46. Ra1 Rd8 47. Rae1 Rd7 48. a4 Rd3 49. Rh1 bxa4
+50. c4 Kg7 51. Ree1 Rf3 52. Rxe4 Bxe4 53. Kg4 Rxf2 54. Rh3 Kf6 55. g7 Bf5+ 56. Kh4 Kxg7
+57. Rg3+ Kh7 58. Rh3 Rg2 59. h6 Rg6 0-1
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "6"]
+[White "PHILOCHESS 0.3-alpha-002"]
+[Black "Ranita 2.4"]
+[Result "0-1"]
+[TimeControl "900+10"]
+[WhiteElo "1330"]
+[BlackElo "1727"]
+[Time "19:50:44"]
+[ECO "B08"]
+[Opening "Pirc Defense: Classical Variation"]
+[GameDuration "00:33:24"]
+[PlyCount "107"]
+[Termination "black wins by adjudication"]
+
+1. Nc3 Nf6 2. Nf3 g6 3. e4 d6 4. d4 Bg7 5. e5 dxe5 6. Nxe5 Nbd7 7. Be3 Nxe5
+8. dxe5 Ng4 9. Qxd8+ Kxd8 10. O-O-O+ Bd7 11. Bc4 Nxe5 12. Be2 Nc6 13. f3 Bxc3 14. bxc3 Kc8
+15. Bb5 e5 16. Rd5 f6 17. Rhd1 a6 18. Ba4 Be8 19. Bb3 h5 20. R5d3 b6 21. Be6+ Kb8
+22. c4 f5 23. Rb3 Rh7 24. g3 Na5 25. Rb2 Bc6 26. Bg8 Rg7 27. Rd8+ Ka7 28. Rxa8+ Kxa8
+29. Bd5 Bxd5 30. cxd5 Nc4 31. Rb3 Rd7 32. Rd3 e4 33. Rc3 b5 34. fxe4 fxe4 35. h3 Rxd5
+36. g4 Kb7 37. a4 c6 38. Rb3 a5 39. gxh5 Rxh5 40. Bd4 Rf5 41. c3 Ka6 42. axb5+ cxb5
+43. h4 e3 44. Kd1 a4 45. Rb1 Rf1+ 46. Kc2 Na3+ 47. Kb2 Rxb1+ 48. Kxa3 e2 49. Bf2 b4+
+50. cxb4 Rf1 51. Bg3 Rf3+ 52. Kb2 Rxg3 53. h5 Kb5 54. Kc2 0-1
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "7"]
+[White "EnkoChess 290818"]
+[Black "PHILOCHESS 0.3-alpha-002"]
+[Result "1-0"]
+[TimeControl "900+10"]
+[WhiteElo "1599"]
+[BlackElo "1330"]
+[Time "21:04:12"]
+[ECO "A00"]
+[Opening "Van't Kruijs Opening"]
+[GameDuration "00:44:25"]
+[PlyCount "139"]
+[Termination "white wins by checkmate"]
+
+1. e3 Nc6 2. Nf3 Nf6 3. Nc3 e5 4. d4 e4 5. d5 exf3 6. dxc6 dxc6 7. Qxd8+ Kxd8
+8. gxf3 Bd6 9. e4 b5 10. Rg1 b4 11. Ne2 g6 12. Bg5 Be7 13. O-O-O+ Ke8 14. Bf4 Be6
+15. Nd4 Bc5 16. Nxc6 Bxf2 17. Rg2 Bc5 18. Be5 Be7 19. Nxb4 Bxb4 20. Bxf6 Rg8 21. Bb5+ Kf8
+22. a4 Bc5 23. Rd3 Rc8 24. f4 Be7 25. f5 Bxf6 26. fxe6 Rg7 27. Rf3 Ke7 28. exf7 Rxf7
+29. Rh3 Rb8 30. c3 c5 31. Bc4 h5 32. Bxf7 Kxf7 33. Rf3 Kg7 34. Rf5 Re8 35. Rxc5 Rxe4
+36. Ra5 Re7 37. Rxh5 g5 38. Rh3 Re4 39. b3 Kg6 40. Kb2 Be5 41. Rd3 Rh4 42. h3 Kf5
+43. Rf2+ Ke6 44. a5 Rf4 45. Re2 Rf8 46. a6 Rc8 47. Rde3 Rc5 48. b4 Rd5 49. Kb3 Kf6
+50. Kc4 Ke6 51. Rg2 g4 52. Rxg4 Rd6 53. Rg5 Kf6 54. Rexe5 Rc6+ 55. Rc5 Rxa6 56. Rcf5+ Ke7
+57. Ra5 Rc6+ 58. Rgc5 Rd6 59. Rxa7+ Ke6 60. b5 Rd2 61. b6 Rf2 62. b7 Rf8 63. Rc6+ Ke5
+64. Rc8 Rf4+ 65. Kb3 Rf2 66. b8=Q+ Ke4 67. Re8+ Kf3 68. Rg7 Rb2+ 69. Kxb2 Kf2 70. Qf4# 1-0
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "8"]
+[White "Mint 2.3"]
+[Black "PHILOCHESS 0.3-alpha-002"]
+[Result "1-0"]
+[TimeControl "900+10"]
+[WhiteElo "1701"]
+[BlackElo "1330"]
+[Time "21:48:35"]
+[ECO "B00"]
+[Opening "Nimzowitsch Defense: Scandinavian Variation, Advance Variation"]
+[GameDuration "00:26:18"]
+[PlyCount "80"]
+[Termination "white wins by adjudication"]
+
+1. e4 Nc6 2. d4 d5 3. e5 e6 4. Nf3 Bb4+ 5. c3 Be7 6. Bd3 a6 7. O-O f5
+8. exf6 Nxf6 9. Ng5 Bd6 10. Qe2 e5 11. dxe5 Nxe5 12. f4 Bg4 13. Qe1 Qe7 14. fxe5 Bxe5
+15. Qh4 Qc5+ 16. Kh1 h5 17. Bg6+ Kd7 18. Nf7 Rhe8 19. h3 Be2 20. Re1 Bd6 21. Nxd6 cxd6
+22. Bxe8+ Rxe8 23. Bg5 Re4 24. Qg3 Re7 25. Nd2 Kc7 26. Nb3 Qc4 27. Bxf6 gxf6 28. Nd4 Re4
+29. Qf2 Bd3 30. b3 Qxc3 31. Rec1 Qc5 32. Rxc5+ dxc5 33. Qg3+ Kd7 34. Nf5 c4 35. Qd6+ Kc8
+36. Qxd5 Re5 37. Qg8+ Kc7 38. Qf7+ Kb8 39. Nd6 Rb5 40. Re1 f5 1-0
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "9"]
+[White "PHILOCHESS 0.3-alpha-002"]
+[Black "Cicada 0.1"]
+[Result "1/2-1/2"]
+[TimeControl "900+10"]
+[WhiteElo "1330"]
+[BlackElo "1435"]
+[Time "22:38:12"]
+[ECO "A00"]
+[Opening "Van Geet Opening"]
+[GameDuration "00:40:20"]
+[PlyCount "141"]
+[Termination "draw by three-fold repetition"]
+
+1. Nc3 Nc6 2. Nf3 d5 3. d4 Nf6 4. Bf4 e6 5. e3 Bb4 6. Bd3 Ne4 7. Bxe4 Bxc3+
+8. bxc3 dxe4 9. Nd2 f5 10. Qh5+ Kf8 11. f3 exf3 12. Nxf3 a6 13. Qh4 Ne7 14. Be5 Qd7
+15. Ng5 Kg8 16. Qg3 Qc6 17. d5 exd5 18. Nf7 Ng6 19. Nxh8 Nxe5 20. Qxe5 Kxh8 21. O-O Be6
+22. Rf4 Re8 23. Rd1 Bg8 24. Qd4 Re4 25. Rxe4 fxe4 26. Qb4 h6 27. Rf1 Be6 28. a4 b6
+29. Rf8+ Kh7 30. Rd8 a5 31. Qd4 b5 32. axb5 Qxb5 33. Kf2 Qc6 34. Ke1 a4 35. Kd2 a3
+36. Qa7 Qc4 37. Qxa3 Qf1 38. Qe7 Qxg2+ 39. Kc1 Qf1+ 40. Kb2 Qb5+ 41. Qb4 Qc6 42. Kc1 Kg6
+43. Qd4 Qb5 44. Qe5 Qf1+ 45. Kb2 Qb5+ 46. Ka2 Qa5+ 47. Kb1 Qb6+ 48. Ka1 Qa6+ 49. Kb1 Qb6+
+50. Ka2 Qa7+ 51. Kb2 Qb6+ 52. Ka1 Qc6 53. Qg3+ Kh7 54. Qe5 Qa6+ 55. Kb2 Qb6+ 56. Ka1 Qc6
+57. Rb8 Kg6 58. Kb2 Kf7 59. Qf4+ Kg6 60. h4 Kh5 61. Qe5+ Kxh4 62. Qxg7 Bf5 63. Qe7+ Kh3
+64. Qe5 Bg4 65. Qf4 h5 66. Rg8 Qb5+ 67. Kc1 Qa6 68. Kb2 Qb5+ 69. Kc1 Qa6 70. Kb1 Qb5+
+71. Kc1 1/2-1/2
+
+[Event "PHILOCHESS 0.3-alpha-002 Validation New Rivals"]
+[Site "Myracle 1.0 Build 144"]
+[Date "2026.10.09"]
+[Round "10"]
+[White "PHILOCHESS 0.3-alpha-002"]
+[Black "TSCP 1.81"]
+[Result "1-0"]
+[TimeControl "900+10"]
+[WhiteElo "1330"]
+[BlackElo "1600"]
+[Time "23:07:51"]
+[ECO "A00"]
+[Opening "Van Geet Opening"]
+[GameDuration "01:05:32"]
+[PlyCount "275"]
+[Termination "white wins by adjudication"]
+
+1. Nc3 d5 2. Nf3 d4 3. Nb5 e5 4. Nxe5 a6 5. Na3 Bxa3 6. bxa3 Qf6 7. Nf3 Nc6
+8. Bb2 Bg4 9. e3 Bxf3 10. Qxf3 Qxf3 11. gxf3 O-O-O 12. Bh3+ Kb8 13. Rg1 g6 14. Rg4 Nf6
+15. Rh4 Rhe8 16. O-O-O Rd6 17. Bxd4 Nxd4 18. exd4 h5 19. Rf4 Re2 20. Rf1 Re7 21. c4 g5
+22. Rf5 Ne8 23. d5 Rg6 24. Rg1 f6 25. Rf4 Rgg7 26. Rd4 Nd6 27. c5 Nb5 28. Rd3 Re5
+29. a4 Na7 30. Re3 Rge7 31. Kb2 Re8 32. Bf5 h4 33. Rxe5 Rxe5 34. Be4 Re8 35. Kc3 Nc8
+36. Rb1 Re7 37. d4 Ka8 38. Bf5 Kb8 39. Bd3 Ka7 40. Bf5 Kb8 41. Bd3 Ka7 42. Be4 Ka8
+43. a5 Ka7 44. Bf5 Kb8 45. Bd3 Ka7 46. Bf5 Kb8 47. Bd3 Ka7 48. Be4 Ka8 49. Kc4 Rg7
+50. Rg1 Re7 51. a3 Kb8 52. Rb1 Ka7 53. Bf5 Kb8 54. Be4 Ka7 55. h3 Rf7 56. Bg6 Rg7
+57. Be4 Rf7 58. Bg6 Rg7 59. Bd3 Re7 60. Bf5 Kb8 61. Be4 Ka7 62. a4 Rf7 63. Bg6 Rg7
+64. Be4 Rf7 65. Bg6 Rg7 66. Bd3 Re7 67. Bf5 Kb8 68. Be4 Ka7 69. Rg1 Kb8 70. Rb1 Ka7
+71. Kc3 Rg7 72. Rg1 Re7 73. Rb1 Rg7 74. Rg1 Re7 75. Bf5 Re8 76. Kc4 Kb8 77. Bd3 Rg8
+78. Re1 Rf8 79. Bf5 Rh8 80. Re2 Rf8 81. Re3 Rg8 82. Re4 Rf8 83. Re6 Na7 84. Kb4 Ka8
+85. Re7 Kb8 86. Re6 Ka8 87. Re7 Kb8 88. Kc4 Nc8 89. Rd7 Na7 90. Rg7 Rd8 91. Rf7 Nc8
+92. Be4 Nd6+ 93. cxd6 Rxd6 94. Rf8+ Ka7 95. Rc8 Rd7 96. Rf8 Rd6 97. Rf7 Kb8 98. Kc3 b6
+99. axb6 Rxb6 100. a5 Rd6 101. Kc4 Kb7 102. Bf5 Rd8 103. Rxf6 Rg8 104. Be4 Ka7 105. Rh6 Rc8
+106. Rc6 Kb7 107. Rg6 Ka7 108. Rxg5 Rh8 109. Rg6 Rf8 110. Rh6 Rg8 111. Rxh4 Kb8 112. Rg4 Rc8
+113. Rg7 Rh8 114. Kd3 Kc8 115. Bf5+ Kb8 116. f4 Rf8 117. Ke4 Rh8 118. Be6 Rh5 119. f3 Rh8
+120. Ke5 Rh4 121. Rg8+ Ka7 122. Rg7 Kb8 123. Rg8+ Ka7 124. Bf5 Rh6 125. Rf8 Rh4 126. Re8 Rh6
+127. Rg8 Kb7 128. Bc8+ Ka7 129. Bf5 Kb7 130. Bc8+ Ka7 131. Rg7 Kb8 132. Bf5 Rd6 133. Be6 Rd8
+134. f5 Kb7 135. f6 Rh8 136. f7 Rf8 137. Rg8 Ra8 138. Rxa8 1-0
